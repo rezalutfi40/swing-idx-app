@@ -1,0 +1,1189 @@
+/* Swing IDX — PWA untuk iPhone.
+ * Membaca data/latest.json, data/portfolio.json, data/berita.json dan data/catatan_ai.md
+ * dari repo swing-trade lewat GitHub API (token disimpan hanya di perangkat ini).
+ * Transaksi tetap dicatat lewat bot Telegram: app menyusun perintahnya, lalu membuka Telegram. */
+'use strict';
+
+const VERSION = '1.1.0';
+const FEE_BELI = 0.0015, FEE_JUAL = 0.0025, LEMBAR = 100, PERINGATAN_DEKAT_SL = 0.02, TIME_STOP_HARI = 35;
+const DEF_CFG = { repo: 'rezalutfi40/swing-trade', branch: 'main', token: '', bot: '', theme: 'light', demo: false };
+const KEY = { cfg: 'swingidx.cfg', cache: 'swingidx.cache' };
+
+/* ---------- penyimpanan ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* abaikan */ } },
+};
+let cfg = Object.assign({}, DEF_CFG, store.get(KEY.cfg, {}));
+if (!cfg.temaV2) { cfg.theme = 'light'; cfg.temaV2 = true; } // v1.1: tema terang jadi bawaan
+const S = { raw: null, src: 'none', fetchedAt: null, error: null, loading: false, tab: 'home',
+  newsFilter: 'semua', newsView: 'alert', sortK: 'skor', tf: 'mingguan', detail: null };
+let D = null; // data turunan
+
+/* ---------- util ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const SVGNS = 'http://www.w3.org/2000/svg';
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  setProps(el, props);
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
+  return el;
+}
+function sv(tag, props, ...kids) {
+  const el = document.createElementNS(SVGNS, tag);
+  setProps(el, props);
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
+  return el;
+}
+function setProps(el, props) {
+  if (!props) return;
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.setAttribute('class', v);
+    else if (k === 'style') el.style.cssText = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'svg') el.innerHTML = v; // hanya untuk ikon konstanta di file ini
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+}
+const num = (v) => (v == null || v === '' || isNaN(+v) ? null : +v);
+const nfCache = {};
+const nf = (v, d = 0) => {
+  if (num(v) == null) return '–';
+  const f = nfCache[d] || (nfCache[d] = new Intl.NumberFormat('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }));
+  return f.format(+v);
+};
+const rp = (v) => (num(v) == null ? '–' : (v < 0 ? '−' : '') + 'Rp ' + nf(Math.abs(v)));
+const rpK = (v) => {
+  if (num(v) == null) return '–';
+  const nf2 = (x) => nf(x, 2).replace(/,00$/, '').replace(/(,\d)0$/, '$1');
+  const a = Math.abs(v), s = v < 0 ? '−' : '';
+  if (a >= 1e12) return s + 'Rp ' + nf2(a / 1e12) + ' T';
+  if (a >= 1e9) return s + 'Rp ' + nf2(a / 1e9) + ' M';
+  if (a >= 1e6) return s + 'Rp ' + nf2(a / 1e6) + ' jt';
+  if (a >= 1e4) return s + 'Rp ' + nf(a / 1e3, 0) + ' rb';
+  return s + 'Rp ' + nf(a);
+};
+const pct = (v, d = 2) => (num(v) == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), d) + '%');
+const tone = (v) => (v > 0 ? 'up' : v < 0 ? 'down' : '');
+const tglISO = (s) => {
+  if (!s) return null;
+  const t = String(s).replace(/(T\d\d:\d\d)([+-]\d\d:\d\d|Z)$/, '$1:00$2');
+  const d = new Date(t);
+  return isNaN(d) ? null : d;
+};
+const fmtWaktu = (s, opt) => {
+  const d = tglISO(s);
+  if (!d) return s || '–';
+  return new Intl.DateTimeFormat('id-ID', Object.assign({ timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }, opt)).format(d);
+};
+const fmtTgl = (iso, opt) => {
+  const d = new Date(iso + 'T00:00:00Z');
+  return isNaN(d) ? iso : new Intl.DateTimeFormat('id-ID', Object.assign({ timeZone: 'UTC', day: 'numeric', month: 'short', year: '2-digit' }, opt)).format(d);
+};
+const hariIniJkt = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+/* Angka untuk perintah Telegram: bot membaca titik sebagai ribuan dan koma sebagai desimal. */
+const angkaCmd = (v) => {
+  const x = Math.round(+v * 100) / 100;
+  return Number.isInteger(x) ? String(x) : String(x).replace('.', ',');
+};
+/* Angka dari input pengguna: "1.375" = 1375, "1,5" = 1,5, "2499000" = 2499000 */
+const parseNum = (s) => {
+  s = String(s || '').trim().replace(/\s|Rp/gi, '');
+  if (!s) return null;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  const v = parseFloat(s);
+  return isNaN(v) ? null : v;
+};
+
+const IC = {
+  chev: '<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/>',
+};
+const chev = () => sv('svg', { class: 'chev', viewBox: '0 0 24 24', svg: IC.chev });
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg, ms = 2600) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+/* ---------- ambil data ---------- */
+async function gh(path) {
+  const url = `https://api.github.com/repos/${cfg.repo}/contents/${path}?ref=${encodeURIComponent(cfg.branch || 'main')}`;
+  let r;
+  try {
+    r = await fetch(url, { cache: 'no-store', headers: { Authorization: 'Bearer ' + cfg.token.trim(), Accept: 'application/vnd.github.raw+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+  } catch (e) {
+    throw new Error('Tidak bisa terhubung ke GitHub. Cek koneksi internet.');
+  }
+  if (r.status === 404) return null;
+  if (r.status === 401) throw new Error('Token GitHub ditolak: salah atau sudah kedaluwarsa. Buat token baru di Pengaturan.');
+  if (r.status === 403 || r.status === 429) {
+    const sisa = r.headers.get('x-ratelimit-remaining');
+    throw new Error(sisa === '0' ? 'Batas akses GitHub habis untuk sementara. Coba lagi beberapa menit lagi.' : 'Token tidak punya izin membaca repo ini (Contents: Read-only).');
+  }
+  if (!r.ok) throw new Error('GitHub menjawab HTTP ' + r.status + '.');
+  return r.text();
+}
+
+async function load(manual) {
+  if (S.loading) return;
+  S.loading = true;
+  setRefreshing(true);
+  try {
+    if (!cfg.token || cfg.demo) {
+      const r = await fetch('demo.json', { cache: 'no-cache' });
+      const d = await r.json();
+      S.raw = { latest: d.latest, berita: d.berita, catatan: d.catatan, portfolio: null };
+      S.src = 'demo';
+    } else {
+      const [lt, br, ct, pf] = await Promise.all([
+        gh('data/latest.json'),
+        gh('data/berita.json').catch(() => null),
+        gh('data/catatan_ai.md').catch(() => null),
+        gh('data/portfolio.json').catch(() => null),
+      ]);
+      if (lt == null) throw new Error('data/latest.json tidak ditemukan. Cek nama repo, branch, dan akses token ke repo itu.');
+      const parse = (t) => { try { return t ? JSON.parse(t) : null; } catch (e) { return null; } };
+      S.raw = { latest: JSON.parse(lt), berita: parse(br), catatan: ct || '', portfolio: parse(pf) };
+      S.src = 'live';
+      store.set(KEY.cache, { raw: S.raw, fetchedAt: new Date().toISOString(), repo: cfg.repo });
+    }
+    S.fetchedAt = new Date().toISOString();
+    S.error = null;
+    if (manual) toast('Data diperbarui');
+  } catch (e) {
+    S.error = e.message || String(e);
+    if (!S.raw || S.src === 'demo') {
+      const c = store.get(KEY.cache);
+      if (c && c.repo === cfg.repo && c.raw) { S.raw = c.raw; S.src = 'cache'; S.fetchedAt = c.fetchedAt; }
+      else { S.raw = null; S.src = 'none'; }
+    } else if (S.src === 'live') S.src = 'cache';
+    if (manual) toast(S.error, 4000);
+  } finally {
+    S.loading = false;
+    setRefreshing(false);
+    derive();
+    renderAll();
+  }
+}
+
+function setRefreshing(on) {
+  $('#btn-refresh').classList.toggle('spin', on);
+}
+
+/* ---------- data turunan (setara dashboard_json.py + portfolio.nilai) ---------- */
+function statusPosisi(h, sl, tp, hari) {
+  if (sl && h <= sl) return '⛔ kena SL, disiplin jual';
+  if (tp && h >= tp) return '🎯 sampai TP, amankan profit';
+  if (sl && h <= sl * (1 + PERINGATAN_DEKAT_SL)) return '⚠️ dekat SL';
+  if (hari != null && hari >= TIME_STOP_HARI) return `⏳ sudah ${Math.floor(hari / 7)} minggu belum sampai TP, evaluasi (time stop)`;
+  return 'hold';
+}
+
+function derive() {
+  if (!S.raw) { D = null; return; }
+  const L = S.raw.latest || {};
+  const port = L.portfolio || {};
+  const conf = L.config || {};
+  const kandidat = (L.kandidat || []).map((k) => Object.assign({}, k, {
+    alasan: Array.isArray(k.alasan) ? k.alasan : String(k.alasan || '').split('; ').filter(Boolean),
+    siap: k.konfirmasi === true || k.konfirmasi === 'siap',
+  }));
+
+  // grafik per kode → timeframe
+  const grafik = {};
+  for (const g of L.grafik || []) ((grafik[g.kode] = grafik[g.kode] || {})[g.tf] = grafik[g.kode][g.tf] || []).push(g);
+  for (const k of Object.keys(grafik)) for (const tf of Object.keys(grafik[k])) grafik[k][tf].sort((a, b) => (a.tanggal < b.tanggal ? -1 : 1));
+
+  const harga = {};
+  for (const k of Object.keys(grafik)) { const hr = grafik[k].harian; if (hr && hr.length) harga[k] = hr[hr.length - 1].close; }
+  for (const k of kandidat) harga[k.kode] = k.harga;
+  for (const p of port.posisi || []) harga[p.kode] = p.harga;
+
+  // Posisi: portfolio.json (langsung setelah perintah Telegram diproses) bila ada, dinilai dengan harga di latest.json
+  let posisi = (port.posisi || []).map((p) => Object.assign({}, p));
+  let kas = port.kas, modalAwal = port.modal_awal, terealisasi = port.terealisasi, belumDinilai = false;
+  const PF = S.raw.portfolio;
+  const hariIni = hariIniJkt();
+  if (PF && PF.posisi) {
+    const lama = Object.fromEntries(posisi.map((p) => [p.kode, p]));
+    posisi = Object.entries(PF.posisi).map(([kode, pos]) => {
+      const lp = lama[kode];
+      const adaHarga = harga[kode] != null;
+      const hg = adaHarga ? harga[kode] : pos.avg;
+      const lembar = pos.lot * LEMBAR, nl = lembar * hg, modal = lembar * pos.avg;
+      const pl = nl * (1 - FEE_JUAL) - modal;
+      let hari = null;
+      if (pos.tgl_beli) hari = Math.round((new Date(hariIni) - new Date(pos.tgl_beli)) / 864e5);
+      if (!lp || lp.lot !== pos.lot || Math.abs(lp.avg - pos.avg) > 0.01) belumDinilai = true;
+      return { kode, lot: pos.lot, avg: pos.avg, harga: hg, nilai: Math.round(nl), pl: Math.round(pl),
+        pl_pct: modal ? Math.round((pl / modal) * 10000) / 100 : 0, sl: pos.sl, tp: pos.tp, hari,
+        status: statusPosisi(hg, pos.sl, pos.tp, hari), tanpaHarga: !adaHarga, tgl_beli: pos.tgl_beli };
+    });
+    if (Object.keys(lama).some((k) => !PF.posisi[k])) belumDinilai = true;
+    kas = PF.kas; modalAwal = PF.modal_awal; terealisasi = PF.terealisasi;
+  }
+  const nilaiSaham = posisi.reduce((a, p) => a + p.lot * LEMBAR * p.harga, 0);
+  const ekuitas = (kas || 0) + nilaiSaham;
+  const plTotal = ekuitas - (modalAwal || 0);
+
+  // berita
+  const urut = { tinggi: 0, sedang: 1, rendah: 2 };
+  const berita = ((S.raw.berita && S.raw.berita.alert) || []).map((a) => ({
+    waktu: String(a.waktu || ''), sentimen: String(a.sentimen || 'netral'), dampak: String(a.dampak || ''),
+    kategori: String(a.kategori || ''), terkait: String(a.terkait || ''), judul: String(a.judul || ''),
+    ringkasan: String(a.ringkasan || ''), sumber: String(a.sumber || ''),
+    url: /^https:\/\//.test(a.url || '') ? a.url : '',
+    kode: (Array.isArray(a.kode) ? a.kode : String(a.kode || '').split(',')).map((x) => x.trim().toUpperCase()).filter(Boolean),
+  })).sort((a, b) => (b.waktu.slice(0, 10).localeCompare(a.waktu.slice(0, 10)) || (urut[a.dampak] ?? 3) - (urut[b.dampak] ?? 3) || b.waktu.localeCompare(a.waktu)));
+  const tglBeritaTerbaru = berita.length ? berita[0].waktu.slice(0, 10) : '';
+  const negTinggi = berita.filter((b) => b.sentimen === 'negatif' && b.dampak === 'tinggi' && b.waktu.slice(0, 10) === tglBeritaTerbaru).length;
+
+  // level per kode untuk grafik
+  const level = {};
+  for (const k of kandidat) level[k.kode] = { entry_bawah: k.entry_bawah, entry_atas: k.entry_atas, sl: k.sl, tp1: k.tp1, tp2: k.tp2 };
+  for (const p of posisi) level[p.kode] = Object.assign({}, level[p.kode] || {}, { sl: p.sl, tp1: p.tp, avg: p.avg });
+
+  D = {
+    L, kandidat, posisi, grafik, level, harga, berita, negTinggi,
+    ringkasan: { modal_awal: modalAwal, kas, nilai_saham: nilaiSaham, ekuitas, pl_total: plTotal,
+      pl_total_pct: modalAwal ? (plTotal / modalAwal) * 100 : 0, terealisasi, belumDinilai },
+    emas: L.emas || null,
+    watchlist: L.watchlist || [],
+    maks: conf.maks_posisi || 3,
+    risiko: conf.risiko_per_trade || 0.05,
+    maMa: L.grafik_ma || {},
+    catatan: String(S.raw.catatan || '').trim(),
+    riwayat: (PF && PF.riwayat) || [],
+  };
+}
+
+/* ---------- kerangka & navigasi ---------- */
+const PAGES = { home: renderHome, kandidat: renderKandidat, porto: renderPorto, emas: renderEmas, berita: renderBerita };
+
+function renderAll() {
+  for (const [id, fn] of Object.entries(PAGES)) {
+    const el = $('#page-' + id);
+    const top = el.scrollTop;
+    fn(el);
+    el.scrollTop = top;
+  }
+  const b = $('#badge-berita');
+  b.hidden = !(D && D.negTinggi > 0);
+  if (D) b.textContent = D.negTinggi;
+  if (S.detail) renderDetail();
+  onScroll();
+}
+
+function switchTab(tab) {
+  if (S.tab === tab) { const el = $('#page-' + tab); el.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  S.tab = tab;
+  document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === 'page-' + tab));
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tab));
+  onScroll();
+}
+
+function onScroll() {
+  const el = $('#page-' + S.tab);
+  $('#topbar').classList.toggle('solid', el.scrollTop > 36);
+  $('#topbar-title').textContent = el.dataset.title;
+}
+
+function pageHead(title) {
+  const sub = h('div', { class: 'page-sub' });
+  if (D) {
+    sub.append(h('span', null, 'Data ' + (D.L.tanggal_data || '–')));
+    if (D.L.slot) sub.append(h('span', null, '· laporan ' + D.L.slot));
+    if (D.L.diperbarui) sub.append(h('span', null, '· ' + fmtWaktu(D.L.diperbarui, { day: undefined, month: undefined }) + ' WIB'));
+  } else if (S.loading) sub.append(h('span', null, 'Memuat…'));
+  if (S.src === 'demo') sub.append(h('span', { class: 'pill-demo' }, 'DEMO'));
+  if (S.src === 'cache') sub.append(h('span', { class: 'pill-stale' }, 'Offline'));
+  return [h('h1', { class: 'large-title' }, title), sub];
+}
+
+function skeleton() { return [h('div', { class: 'skel', style: 'height:180px' }), h('div', { class: 'skel' }), h('div', { class: 'skel' })]; }
+
+function noData(el, title) {
+  el.replaceChildren(...pageHead(title));
+  if (S.loading || S.src === 'none' && !S.error) { el.append(...skeleton()); return; }
+  el.append(h('div', { class: 'card empty' }, h('div', { class: 'em' }, '📡'), h('b', null, 'Data belum bisa dimuat'),
+    h('div', null, S.error || ''), h('div', { class: 'btn-row' }, h('button', { class: 'btn ghost small', onclick: () => openSettings() }, 'Pengaturan'),
+      h('button', { class: 'btn primary small', onclick: () => load(true) }, 'Coba lagi'))));
+}
+
+function banners() {
+  const out = [];
+  if (S.src === 'demo') out.push(h('div', { class: 'banner info', onclick: () => openSettings() }, h('div', { class: 'ic' }, 'i'),
+    h('div', null, h('b', null, 'Mode demo, angka contoh'), h('span', null, 'Isi token GitHub di Pengaturan untuk melihat data botmu.'))));
+  if (S.error && S.src !== 'demo') out.push(h('div', { class: 'banner err', onclick: () => load(true) }, h('div', { class: 'ic' }, '!'),
+    h('div', null, h('b', null, S.src === 'cache' ? 'Menampilkan data tersimpan' : 'Gagal memuat'), h('span', null, S.error + ' Ketuk untuk coba lagi.'))));
+  return out;
+}
+
+/* ---------- komponen ---------- */
+function scoreRing(skor) {
+  const r = 19, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, +skor || 0));
+  const col = v >= 75 ? 'var(--up)' : v >= 55 ? 'var(--gold)' : 'var(--fg-3)';
+  return h('div', { class: 'score', 'aria-label': 'Skor ' + v },
+    sv('svg', { viewBox: '0 0 44 44' },
+      sv('circle', { cx: 22, cy: 22, r, fill: 'none', stroke: 'var(--line-2)', 'stroke-width': 3.5 }),
+      sv('circle', { cx: 22, cy: 22, r, fill: 'none', stroke: col, 'stroke-width': 3.5, 'stroke-linecap': 'round', 'stroke-dasharray': `${(c * v) / 100} ${c}` })),
+    String(v));
+}
+
+function chipSiap(k) {
+  return k.siap ? h('span', { class: 'chip up' }, '✓ Siap') : h('span', { class: 'chip warn' }, '⏳ Tunggu');
+}
+
+function chipStatus(st) {
+  st = String(st || '');
+  if (st === 'hold') return h('span', { class: 'chip' }, 'Hold');
+  const c = /SL/.test(st) ? 'down' : /TP/.test(st) ? 'up' : 'warn';
+  return h('span', { class: 'chip ' + c }, st);
+}
+
+/** Bar rentang. segs: [[dari, sampai, warna, opacity]], marks: [[nilai, kelas]] */
+function rangeBar(lo, hi, segs, marks, labels) {
+  const span = hi - lo || 1;
+  const pos = (v) => Math.max(0, Math.min(100, ((v - lo) / span) * 100));
+  const track = h('div', { class: 'range-track' });
+  for (const [a, b, col, op] of segs) {
+    if (a == null || b == null) continue;
+    track.append(h('div', { class: 'range-seg', style: `left:${pos(a)}%;width:${Math.max(0.6, pos(b) - pos(a))}%;background:${col};opacity:${op}` }));
+  }
+  for (const [v, c] of marks) if (v != null) track.append(h('div', { class: 'range-mark ' + (c || ''), style: `left:${pos(v)}%` }));
+  return h('div', { class: 'range' }, track, h('div', { class: 'range-labels' },
+    labels.map(([k, v, cl], i) => h('div', { class: cl || (i === 0 ? '' : i === labels.length - 1 ? 'r' : 'c') }, h('b', null, v), k))));
+}
+
+function rangeKandidat(k) {
+  return rangeBar(Math.min(k.sl, k.harga), Math.max(k.tp2 || k.tp1, k.harga), [
+    [k.sl, k.entry_bawah, 'var(--down)', 0.55], [k.entry_bawah, k.entry_atas, 'var(--blue)', 1],
+    [k.entry_atas, k.tp1, 'var(--up)', 0.75], [k.tp1, k.tp2, 'var(--up)', 0.32]],
+  [[k.harga]], [['SL', nf(k.sl)], ['Entry', nf(k.entry_bawah) + '–' + nf(k.entry_atas)], ['TP1', nf(k.tp1)], ['TP2', nf(k.tp2)]]);
+}
+
+function rangePosisi(p) {
+  if (!p.sl && !p.tp) return null;
+  const lo = Math.min(p.sl || p.avg * 0.9, p.harga, p.avg), hi = Math.max(p.tp || p.avg * 1.1, p.harga, p.avg);
+  return rangeBar(lo, hi, [[p.sl || lo, p.avg, 'var(--down)', 0.5], [p.avg, p.tp || hi, 'var(--up)', 0.6]],
+    [[p.avg, 'avg'], [p.harga]], [['SL', p.sl ? nf(p.sl) : '–'], ['Rata-rata', nf(p.avg)], ['TP', p.tp ? nf(p.tp) : '–']]);
+}
+
+function miniKandidat(k) {
+  return h('div', { class: 'card tap mini', onclick: () => openDetail(k.kode) },
+    h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', { class: 'kode' }, k.kode), h('div', { class: 'cap' }, k.setup)), scoreRing(k.skor)),
+    h('div', { class: 'kv two', style: 'margin-top:12px' },
+      h('div', null, h('div', { class: 'v' }, nf(k.harga)), h('div', { class: 'k' }, 'Harga')),
+      h('div', null, h('div', { class: 'v' }, nf(k.entry_bawah) + '–' + nf(k.entry_atas)), h('div', { class: 'k' }, 'Area entry'))),
+    h('div', { class: 'row', style: 'margin-top:12px;gap:6px' }, chipSiap(k), h('span', { class: 'chip' }, 'R:R ' + nf(k.rr, 1))));
+}
+
+function kartuKandidat(k) {
+  return h('div', { class: 'card tap', onclick: () => openDetail(k.kode) },
+    h('div', { class: 'row' }, scoreRing(k.skor),
+      h('div', { class: 'grow' }, h('div', { class: 'kode' }, k.kode), h('div', { class: 'cap' }, k.setup)), chipSiap(k)),
+    rangeKandidat(k),
+    h('div', { class: 'kv' },
+      h('div', null, h('div', { class: 'v' }, nf(k.harga)), h('div', { class: 'k' }, 'Harga terakhir')),
+      h('div', null, h('div', { class: 'v' }, nf(k.rr, 1)), h('div', { class: 'k' }, 'Risk : reward')),
+      h('div', null, h('div', { class: 'v' }, nf(k.lot) + ' lot'), h('div', { class: 'k' }, 'Risiko ' + rpK(k.risiko_rp)))));
+}
+
+function itemPosisi(p) {
+  return h('div', { class: 'list-item', onclick: () => openDetail(p.kode) },
+    h('div', { class: 'grow' }, h('div', { class: 'kode' }, p.kode), h('div', { class: 'cap' }, nf(p.lot) + ' lot · rata-rata ' + nf(p.avg))),
+    h('div', { class: 'right' }, h('div', { class: 'v ' + tone(p.pl) }, pct(p.pl_pct, 1)), h('div', { class: 's muted' }, rpK(p.pl))),
+    chev());
+}
+
+function kartuPosisi(p) {
+  return h('div', { class: 'card tap', onclick: () => openDetail(p.kode) },
+    h('div', { class: 'row' },
+      h('div', { class: 'grow' }, h('div', { class: 'kode' }, p.kode), h('div', { class: 'cap' }, nf(p.lot) + ' lot' + (p.hari != null ? ' · ' + p.hari + ' hari' : ''))),
+      h('div', { class: 'right', style: 'text-align:right' }, h('div', { class: 'kode ' + tone(p.pl) }, pct(p.pl_pct, 1)), h('div', { class: 'cap ' + tone(p.pl) }, rp(p.pl)))),
+    rangePosisi(p),
+    h('div', { class: 'row', style: 'margin-top:12px;justify-content:space-between' },
+      h('span', { class: 'cap' }, 'Harga ' + (p.tanpaHarga ? 'belum ada' : nf(p.harga)) + ' · nilai ' + rpK(p.nilai)), chipStatus(p.status)));
+}
+
+function kartuBerita(b) {
+  const ikon = { positif: ['▲ Positif', 'up'], negatif: ['▼ Negatif', 'down'], netral: ['● Netral', ''] }[b.sentimen] || [b.sentimen, ''];
+  const card = h(b.url ? 'a' : 'div', { class: 'card news ' + (b.sentimen === 'negatif' ? 'neg' : b.sentimen === 'positif' ? 'pos' : '') + (b.url ? ' tap' : ''),
+    href: b.url || null, target: b.url ? '_blank' : null, rel: b.url ? 'noopener noreferrer' : null, style: 'display:block' },
+  h('div', { class: 'news-meta' }, h('span', { class: 'chip ' + ikon[1] }, ikon[0]),
+    b.dampak ? h('span', { class: 'chip' + (b.dampak === 'tinggi' ? ' warn' : '') }, 'dampak ' + b.dampak) : null,
+    b.kategori ? h('span', { class: 'chip' }, b.kategori) : null,
+    b.kode.slice(0, 4).map((k) => h('span', { class: 'chip gold' }, k)),
+    b.kode.length > 4 ? h('span', { class: 'chip' }, '+' + (b.kode.length - 4)) : null),
+  h('div', { class: 'news-title' }, b.judul),
+  b.ringkasan ? h('p', null, b.ringkasan) : null,
+  h('div', { class: 'foot' }, h('span', null, [b.sumber, fmtWaktu(b.waktu)].filter(Boolean).join(' · ')), b.url ? h('span', { class: 'open' }, 'Buka ↗') : null));
+  return card;
+}
+
+function section(title, linkText, onLink, ...kids) {
+  return h('div', { class: 'section' }, h('div', { class: 'section-head' }, h('h2', null, title),
+    linkText ? h('button', { class: 'link', onclick: onLink }, linkText) : null), ...kids);
+}
+
+function kategoriEmas(k) {
+  return { beli_diskon: 'up', cicil: 'up', tunggu_koreksi: 'warn', hindari: 'down' }[k] || '';
+}
+
+/* ---------- halaman: Ringkasan ---------- */
+function heroPorto() {
+  const r = D.ringkasan;
+  const t = tone(r.pl_total);
+  return h('div', { class: 'card hero' },
+    h('div', { class: 'label' }, 'Ekuitas (kas + saham)'),
+    h('div', { class: 'hero-big' }, rp(r.ekuitas)),
+    h('span', { class: 'hero-pl ' + (t || 'flat') }, pct(r.pl_total_pct), h('span', { style: 'font-weight:500;opacity:.85' }, rp(r.pl_total))),
+    h('span', { class: 'cap', style: 'margin-left:8px' }, 'sejak modal ' + rpK(r.modal_awal)),
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('div', { class: 'v' }, rpK(r.kas)), h('div', { class: 'k' }, 'Kas')),
+      h('div', { class: 'stat' }, h('div', { class: 'v' }, rpK(r.nilai_saham)), h('div', { class: 'k' }, 'Nilai saham')),
+      h('div', { class: 'stat' }, h('div', { class: 'v ' + tone(r.terealisasi) }, rpK(r.terealisasi)), h('div', { class: 'k' }, 'Terealisasi'))));
+}
+
+function renderHome(el) {
+  if (!D) return noData(el, 'Ringkasan');
+  el.replaceChildren(...pageHead('Ringkasan'), heroPorto(), ...banners());
+  if (D.negTinggi > 0) el.append(h('div', { class: 'banner', onclick: () => switchTab('berita') }, h('div', { class: 'ic' }, '!'),
+    h('div', null, h('b', null, D.negTinggi + ' berita negatif berdampak tinggi'), h('span', null, 'Baca dulu sebelum masuk posisi baru.'))));
+  if (D.ringkasan.belumDinilai) el.append(h('div', { class: 'banner info', onclick: () => switchTab('porto') }, h('div', { class: 'ic' }, '↻'),
+    h('div', null, h('b', null, 'Transaksi baru sudah dicatat bot'), h('span', null, 'Harga & nilainya ikut diperbarui di laporan berikutnya.'))));
+
+  const top = D.kandidat.slice().sort((a, b) => b.skor - a.skor).slice(0, 6);
+  el.append(section('Kandidat beli', D.kandidat.length ? 'Semua (' + D.kandidat.length + ')' : null, () => switchTab('kandidat'),
+    top.length ? h('div', { class: 'hscroll' }, top.map(miniKandidat))
+      : h('div', { class: 'card empty', style: 'padding:22px' }, h('b', null, 'Belum ada kandidat'), 'Tidak ada saham yang lolos kriteria. Tidak masuk juga keputusan yang baik.')));
+
+  el.append(section('Posisi terbuka', D.posisi.length ? nf(D.posisi.length) + ' dari ' + D.maks : null, () => switchTab('porto'),
+    D.posisi.length ? h('div', { class: 'list' }, D.posisi.map(itemPosisi))
+      : h('div', { class: 'card empty', style: 'padding:22px' }, h('b', null, 'Belum ada posisi'), 'Catat pembelian dari halaman kandidat atau Porto.')));
+
+  if (D.emas) {
+    const e = D.emas;
+    el.append(section('Emas Antam', 'Detail', () => switchTab('emas'),
+      h('div', { class: 'card tap', onclick: () => switchTab('emas') },
+        h('div', { class: 'kode ' + kategoriEmas(e.kategori_kunci), style: 'font-size:16px' }, e.kategori),
+        h('div', { class: 'kv two' },
+          h('div', null, h('div', { class: 'v' }, rp(e.harga_beli)), h('div', { class: 'k' }, 'Harga beli /gr')),
+          h('div', null, h('div', { class: 'v' }, rp(e.buyback)), h('div', { class: 'k' }, 'Buyback /gr'))))));
+  }
+
+  if (D.watchlist.length) {
+    el.append(section('Pantauan', null, null, h('div', { class: 'list' }, D.watchlist.map((w) =>
+      h('div', { class: 'list-item', onclick: () => openDetail(w.kode) }, h('div', { class: 'grow' }, h('div', { class: 'kode' }, w.kode), h('div', { class: 'cap' }, w.status)),
+        h('div', { class: 'right' }, h('div', { class: 'v' }, nf(w.harga))), chev())))));
+  }
+  el.append(h('p', { class: 'foot-note' }, 'Hasil screening teknikal, bukan nasihat keuangan. Selalu pakai stop loss.', h('br'),
+    S.fetchedAt ? 'Dimuat ' + fmtWaktu(S.fetchedAt) + ' WIB' : ''));
+}
+
+/* ---------- halaman: Kandidat ---------- */
+function renderKandidat(el) {
+  if (!D) return noData(el, 'Kandidat');
+  const minggu = D.kandidat[0] && D.kandidat[0].minggu_sinyal;
+  el.replaceChildren(...pageHead('Kandidat'));
+  el.append(h('p', { class: 'muted', style: 'margin:-8px 4px 14px;font-size:14px' },
+    'Swing mingguan, pegang ' + ((D.kandidat[0] && D.kandidat[0].horizon) || '2–6 minggu') + (minggu ? '. Sinyal dari candle minggu ' + minggu + '.' : '.')));
+  if (!D.kandidat.length) {
+    el.append(h('div', { class: 'card empty' }, h('div', { class: 'em' }, '🧘'), h('b', null, 'Tidak ada kandidat hari ini'),
+      'Tidak ada saham yang lolos kriteria. Tidak masuk juga keputusan yang baik.'));
+    if (D.watchlist.length) el.append(section('Pantauan', null, null, h('div', { class: 'list' }, D.watchlist.map((w) =>
+      h('div', { class: 'list-item', onclick: () => openDetail(w.kode) }, h('div', { class: 'grow' }, h('div', { class: 'kode' }, w.kode), h('div', { class: 'cap' }, w.status)),
+        h('div', { class: 'right' }, h('div', { class: 'v' }, nf(w.harga))), chev())))));
+    return;
+  }
+  const seg = h('div', { class: 'seg', style: 'margin-bottom:14px' }, [['skor', 'Skor'], ['rr', 'R:R'], ['siap', 'Siap dulu']].map(([k, t]) =>
+    h('button', { class: S.sortK === k ? 'on' : '', onclick: () => { S.sortK = k; renderKandidat(el); } }, t)));
+  const rows = D.kandidat.slice().sort((a, b) => S.sortK === 'rr' ? b.rr - a.rr : S.sortK === 'siap' ? (b.siap - a.siap) || (b.skor - a.skor) : b.skor - a.skor);
+  el.append(seg, ...rows.map(kartuKandidat));
+  el.append(h('div', { class: 'legend', style: 'margin-top:14px' },
+    h('span', null, h('i', { style: 'background:var(--down);opacity:.55' }), 'Ke SL'),
+    h('span', null, h('i', { style: 'background:var(--blue)' }), 'Area entry'),
+    h('span', null, h('i', { style: 'background:var(--up);opacity:.75' }), 'Ke TP1'),
+    h('span', null, h('i', { style: 'background:var(--fg);width:3px;height:12px' }), 'Harga terakhir')));
+}
+
+/* ---------- halaman: Portofolio ---------- */
+function renderPorto(el) {
+  if (!D) return noData(el, 'Portofolio');
+  el.replaceChildren(...pageHead('Portofolio'), heroPorto());
+  if (D.ringkasan.belumDinilai) el.append(h('div', { class: 'banner info' }, h('div', { class: 'ic' }, '↻'),
+    h('div', null, h('b', null, 'Ada transaksi baru'), h('span', null, 'Posisi sudah tercatat; harga terbaru masuk di laporan berikutnya.'))));
+  el.append(section('Posisi', D.posisi.length ? nf(D.posisi.length) + ' / ' + D.maks + ' maks' : null, null,
+    D.posisi.length ? D.posisi.map(kartuPosisi)
+      : h('div', { class: 'card empty' }, h('div', { class: 'em' }, '💼'), h('b', null, 'Belum ada posisi'), 'Catat pembelian, lalu kirim perintahnya ke bot Telegram.',
+        h('div', { class: 'btn-row' }, h('button', { class: 'btn buy small', onclick: () => openComposer('beli') }, 'Catat beli')))));
+  const perintah = [
+    ['beli', 'Catat beli saham', '/beli'], ['setor', 'Setor dana', '/setor'], ['tarik', 'Tarik dana', '/tarik'],
+    ['modal', 'Atur modal awal', '/modal'], ['porto', 'Minta ringkasan di Telegram', '/porto'], ['bantuan', 'Daftar perintah bot', '/bantuan']];
+  el.append(section('Perintah bot', null, null, h('div', { class: 'list' }, perintah.map(([t, label, c]) =>
+    h('div', { class: 'list-item', onclick: () => openComposer(t) }, h('div', { class: 'grow' }, label), h('span', { class: 'cap', style: 'font-family:ui-monospace,monospace' }, c), chev())))));
+  if (cfg.token && !cfg.demo) {
+    el.append(h('button', { class: 'btn ghost', style: 'width:100%;margin-top:10px', onclick: dispatchNow },
+      sv('svg', { viewBox: '0 0 24 24', width: 18, height: 18, style: 'color:var(--gold)', svg: IC.bolt }), 'Proses perintah sekarang'));
+    el.append(h('p', { class: 'group-note', style: 'text-align:center' }, 'Bot memproses perintah tiap jam (07:05–21:05 WIB). Tombol ini menjalankannya sekarang.'));
+  }
+  if (D.riwayat.length) {
+    el.append(section('Riwayat transaksi', null, null, h('div', { class: 'list' }, D.riwayat.slice(-12).reverse().map((r) =>
+      h('div', { class: 'list-item', style: 'cursor:default' },
+        h('div', { class: 'grow' }, h('div', { style: 'font-weight:600' }, (r.aksi === 'jual' ? 'Jual ' : r.aksi === 'beli' ? 'Beli ' : (r.aksi || '') + ' ') + (r.kode || '')),
+          h('div', { class: 'cap' }, [r.tgl, r.lot ? nf(r.lot) + ' lot @ ' + nf(r.harga) : ''].filter(Boolean).join(' · '))),
+        h('div', { class: 'right' }, h('div', { class: 'v' }, rpK(r.nilai)), r.laba != null ? h('div', { class: 's ' + tone(r.laba) }, rpK(r.laba)) : null))))));
+  }
+}
+
+/* ---------- halaman: Emas ---------- */
+function renderEmas(el) {
+  if (!D) return noData(el, 'Emas Antam');
+  el.replaceChildren(...pageHead('Emas Antam'));
+  const e = D.emas;
+  if (!e) { el.append(h('div', { class: 'card empty' }, h('b', null, 'Data emas belum ada'), 'Muncul setelah laporan berikutnya.')); return; }
+  const alasan = Array.isArray(e.alasan) ? e.alasan : String(e.alasan || '').split(' · ').filter(Boolean);
+  el.append(h('div', { class: 'card hero' },
+    h('div', { class: 'label' }, 'Rekomendasi untuk yang ingin membeli'),
+    h('div', { class: 'kode ' + kategoriEmas(e.kategori_kunci), style: 'font-size:22px;margin:6px 0 10px;line-height:1.25' }, e.kategori),
+    h('ul', { class: 'reasons' }, alasan.map((a) => h('li', null, h('span', { class: 'mk' }, '•'), h('span', null, a))))));
+
+  el.append(section('Harga resmi Logam Mulia', null, null, h('div', { class: 'card' },
+    h('div', { class: 'kv two' },
+      h('div', null, h('div', { class: 'v', style: 'font-size:18px' }, rp(e.harga_beli)), h('div', { class: 'k' }, 'Harga beli per gram')),
+      h('div', null, h('div', { class: 'v', style: 'font-size:18px' }, rp(e.buyback)), h('div', { class: 'k' }, 'Buyback per gram')),
+      h('div', null, h('div', { class: 'v' }, nf(e.spread_pct, 1) + '%'), h('div', { class: 'k' }, 'Selisih beli–buyback')),
+      h('div', null, h('div', { class: 'v' }, pct(e.premium_pct, 1)), h('div', { class: 'k' }, 'Premium vs emas dunia'))),
+    h('div', { class: 'cap', style: 'margin-top:12px' }, 'Per ' + (e.antam_tanggal || '–') + ' · ',
+      /^https:\/\//.test(e.antam_url || '') ? h('a', { href: e.antam_url, target: '_blank', rel: 'noopener noreferrer', style: 'color:var(--gold)' }, e.antam_sumber || 'sumber') : (e.antam_sumber || '')),
+    h('div', { class: 'cap', style: 'margin-top:6px' }, 'Selisih ' + nf(e.spread_pct, 1) + '% artinya harga harus naik segitu dulu supaya impas. Emas fisik tidak di-swing.'))));
+
+  const seg = h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;margin-top:10px' },
+    [['1 mgg', e.ubah_1m_pct], ['1 bln', e.ubah_1b_pct], ['3 bln', e.ubah_3b_pct]].map(([k, v]) => h('span', { class: 'chip ' + tone(v) }, k + ' ' + pct(v, 1))));
+  const read = h('div', { class: 'chart-read' }), box = h('div', { class: 'chart' });
+  el.append(section('Emas dunia', null, null, h('div', { class: 'card' },
+    h('div', { class: 'label' }, 'Rp per gram (GC=F × kurs)'),
+    h('div', { class: 'hero-big', style: 'font-size:28px;margin:2px 0 0' }, rp(e.spot_rp_gram)), seg,
+    h('div', { class: 'chart-wrap', style: 'margin-top:12px' }, read, box),
+    h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--gold)' }), 'Penutupan mingguan'), h('span', null, h('i', { class: 'dash', style: 'border-color:var(--fg-3)' }), 'MA20 mingguan')),
+    h('div', { class: 'kv' },
+      h('div', null, h('div', { class: 'v' }, rpK(e.ma20_mingguan)), h('div', { class: 'k' }, 'MA20 mingguan')),
+      h('div', null, h('div', { class: 'v' }, rpK(e.ma40_mingguan)), h('div', { class: 'k' }, 'MA40 mingguan')),
+      h('div', null, h('div', { class: 'v' }, nf(e.rsi_mingguan, 1)), h('div', { class: 'k' }, 'RSI mingguan')),
+      h('div', null, h('div', { class: 'v' }, rpK(e.puncak_52m)), h('div', { class: 'k' }, 'Puncak 52 mgg')),
+      h('div', null, h('div', { class: 'v down' }, '−' + nf(e.turun_dari_puncak_pct, 1) + '%'), h('div', { class: 'k' }, 'Dari puncak')),
+      h('div', null, h('div', { class: 'v' }, e.tanggal_spot || '–'), h('div', { class: 'k' }, 'Tanggal'))))));
+  requestAnimationFrame(() => lineChart(box, read, e.seri || []));
+
+  const punya = +e.gram > 0;
+  el.append(section('Emasku', null, null, h('div', { class: 'card' },
+    punya ? h('div', { class: 'kv two' },
+      h('div', null, h('div', { class: 'v' }, nf(e.gram, 2).replace(/,00$/, '') + ' gr'), h('div', { class: 'k' }, 'Dipegang')),
+      h('div', null, h('div', { class: 'v' }, rp(e.modal_per_gram)), h('div', { class: 'k' }, 'Modal per gram')),
+      h('div', null, h('div', { class: 'v' }, rp(e.nilai_buyback)), h('div', { class: 'k' }, 'Nilai buyback')),
+      h('div', null, h('div', { class: 'v ' + tone(e.pl) }, rp(e.pl) + ' (' + pct(e.pl_pct, 1) + ')'), h('div', { class: 'k' }, 'Untung/rugi')))
+      : h('div', { class: 'muted' }, 'Belum ada emas tercatat.'),
+    punya && e.status_pemegang ? h('div', { class: 'cap', style: 'margin-top:10px' }, e.status_pemegang) : null,
+    h('div', { class: 'btn-row' },
+      h('button', { class: 'btn buy small', onclick: () => openComposer('beliemas', { harga: e.harga_beli }) }, 'Catat beli'),
+      h('button', { class: 'btn ghost small', onclick: () => openComposer('jualemas', { harga: e.buyback, gram: punya ? e.gram : '' }) }, 'Catat jual')))));
+}
+
+/* ---------- halaman: Berita ---------- */
+function renderBerita(el) {
+  if (!D) return noData(el, 'Berita');
+  el.replaceChildren(...pageHead('Berita'));
+  const seg = h('div', { class: 'seg', style: 'margin-bottom:14px' }, [['alert', 'Alert berita'], ['catatan', 'Catatan Claude']].map(([k, t]) =>
+    h('button', { class: S.newsView === k ? 'on' : '', onclick: () => { S.newsView = k; renderBerita(el); } }, t)));
+  el.append(seg);
+  if (S.newsView === 'catatan') {
+    const c = h('div', { class: 'card md' });
+    renderMd(c, D.catatan || 'Belum ada catatan analisa Claude.');
+    el.append(c);
+    return;
+  }
+  const milik = new Set([...D.kandidat.map((k) => k.kode), ...D.posisi.map((p) => p.kode)]);
+  const f = S.newsFilter;
+  const chips = h('div', { class: 'chips' }, [['semua', 'Semua'], ['negatif', 'Negatif'], ['positif', 'Positif'], ['milikku', 'Porto & kandidat']].map(([k, t]) =>
+    h('button', { class: f === k ? 'on' : '', onclick: () => { S.newsFilter = k; renderBerita(el); } }, t)));
+  const rows = D.berita.filter((b) => f === 'semua' || (f === 'milikku' ? (/portofolio|kandidat/.test(b.terkait) || b.kode.some((k) => milik.has(k))) : b.sentimen === f));
+  el.append(chips);
+  if (S.raw.berita && S.raw.berita.diperbarui) el.append(h('p', { class: 'cap', style: 'margin:-4px 4px 10px' }, 'Dibaca Claude ' + fmtWaktu(S.raw.berita.diperbarui) + ' WIB · jadwal 08:50, 12:50, 16:50'));
+  if (!rows.length) el.append(h('div', { class: 'card empty' }, h('b', null, D.berita.length ? 'Tidak ada berita untuk saringan ini' : 'Belum ada alert berita'), D.berita.length ? '' : 'Terisi setelah jadwal analisa Claude berikutnya.'));
+  else el.append(...rows.map(kartuBerita));
+}
+
+function renderMd(el, text) {
+  const inline = (parent, t) => {
+    t.split(/(\*\*[^*]+\*\*|`[^`]+`|_[^_]+_)/).forEach((part) => {
+      if (!part) return;
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) parent.append(h('strong', null, part.slice(2, -2)));
+      else if (part.startsWith('`') && part.endsWith('`') && part.length > 2) parent.append(h('code', null, part.slice(1, -1)));
+      else if (part.startsWith('_') && part.endsWith('_') && part.length > 2) parent.append(h('em', null, part.slice(1, -1)));
+      else parent.append(document.createTextNode(part));
+    });
+  };
+  let ul = null;
+  el.replaceChildren();
+  text.split('\n').forEach((line) => {
+    const t = line.trim();
+    if (!t) { ul = null; return; }
+    if (/^#{1,6}\s/.test(t)) { ul = null; const x = h('h3'); inline(x, t.replace(/^#+\s*/, '')); el.append(x); return; }
+    if (/^[-*•]\s/.test(t)) { if (!ul) { ul = h('ul'); el.append(ul); } const li = h('li'); inline(li, t.replace(/^[-*•]\s+/, '')); ul.append(li); return; }
+    ul = null; const p = h('p'); inline(p, t); el.append(p);
+  });
+}
+
+/* ---------- layar detail saham ---------- */
+function openDetail(kode) {
+  S.detail = kode;
+  renderDetail();
+  $('#screen-body').scrollTop = 0;
+  requestAnimationFrame(() => $('#screen').classList.add('open'));
+}
+function closeDetail() {
+  $('#screen').classList.remove('open');
+  $('#screen').style.transform = '';
+  S.detail = null;
+}
+
+function renderDetail() {
+  const kode = S.detail;
+  if (!D || !kode) return;
+  const k = D.kandidat.find((x) => x.kode === kode);
+  const p = D.posisi.find((x) => x.kode === kode);
+  const w = D.watchlist.find((x) => x.kode === kode);
+  const g = D.grafik[kode] || {};
+  const hr = g.harian || [];
+  const harga = D.harga[kode] ?? (w && w.harga);
+  const chg = hr.length > 1 ? (hr[hr.length - 1].close / hr[hr.length - 2].close - 1) * 100 : null;
+  $('#screen-title').textContent = kode;
+  const body = $('#screen-body');
+  body.replaceChildren();
+
+  body.append(h('div', { class: 'price-head' },
+    h('div', null, h('div', { class: 'label' }, k ? k.setup : p ? 'Di portofolio' : 'Pantauan'), h('div', { class: 'p' }, nf(harga)),
+      chg != null ? h('div', { class: tone(chg), style: 'font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums' }, pct(chg) + ' hari ini') : null),
+    k ? scoreRing(k.skor) : p ? chipStatus(p.status) : null));
+
+  // grafik
+  const tfs = [['harian', 'Harian'], ['mingguan', 'Mingguan'], ['bulanan', 'Bulanan']];
+  const read = h('div', { class: 'chart-read' }), box = h('div', { class: 'chart' }), legend = h('div', { class: 'legend' });
+  const seg = h('div', { class: 'seg' }, tfs.map(([t, l]) => h('button', { class: S.tf === t ? 'on' : '', onclick: (ev) => {
+    S.tf = t; seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === ev.currentTarget)); draw(); } }, l)));
+  const draw = () => candleChart(box, read, legend, g[S.tf] || [], D.level[kode] || {}, (D.maMa[S.tf] || []));
+  body.append(h('div', { class: 'card', style: 'padding:12px' }, seg, h('div', { class: 'chart-wrap', style: 'margin-top:10px' }, read, box), legend));
+  requestAnimationFrame(draw);
+
+  if (p) {
+    body.append(section('Posisimu', null, null, h('div', { class: 'card' },
+      h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', { class: 'kode ' + tone(p.pl), style: 'font-size:22px' }, rp(p.pl)), h('div', { class: 'cap ' + tone(p.pl) }, pct(p.pl_pct) + ' setelah fee jual')), chipStatus(p.status)),
+      rangePosisi(p),
+      h('div', { class: 'kv' },
+        h('div', null, h('div', { class: 'v' }, nf(p.lot)), h('div', { class: 'k' }, 'Lot')),
+        h('div', null, h('div', { class: 'v' }, nf(p.avg)), h('div', { class: 'k' }, 'Rata-rata')),
+        h('div', null, h('div', { class: 'v' }, rpK(p.nilai)), h('div', { class: 'k' }, 'Nilai')),
+        h('div', null, h('div', { class: 'v down' }, p.sl ? nf(p.sl) : '–'), h('div', { class: 'k' }, 'Stop loss')),
+        h('div', null, h('div', { class: 'v up' }, p.tp ? nf(p.tp) : '–'), h('div', { class: 'k' }, 'Target')),
+        h('div', null, h('div', { class: 'v' }, p.hari != null ? p.hari + ' hari' : '–'), h('div', { class: 'k' }, 'Dipegang'))))));
+  }
+
+  if (k) {
+    const dari = (v) => pct((v / ((k.entry_bawah + k.entry_atas) / 2) - 1) * 100, 1);
+    body.append(section('Rencana trading', null, null, h('div', { class: 'card' },
+      h('div', { class: 'row' }, chipSiap(k), h('span', { class: 'cap' }, k.siap ? 'Grafik harian sudah mengonfirmasi' : 'Tunggu konfirmasi grafik harian')),
+      rangeKandidat(k),
+      h('div', { class: 'kv' },
+        h('div', null, h('div', { class: 'v' }, nf(k.entry_bawah) + '–' + nf(k.entry_atas)), h('div', { class: 'k' }, 'Area entry')),
+        h('div', null, h('div', { class: 'v down' }, nf(k.sl)), h('div', { class: 'k' }, 'SL ' + dari(k.sl))),
+        h('div', null, h('div', { class: 'v' }, nf(k.rr, 1)), h('div', { class: 'k' }, 'Risk : reward')),
+        h('div', null, h('div', { class: 'v up' }, nf(k.tp1)), h('div', { class: 'k' }, 'TP1 ' + dari(k.tp1))),
+        h('div', null, h('div', { class: 'v up' }, nf(k.tp2)), h('div', { class: 'k' }, 'TP2 ' + dari(k.tp2))),
+        h('div', null, h('div', { class: 'v' }, k.horizon || '–'), h('div', { class: 'k' }, 'Lama pegang')),
+        h('div', null, h('div', { class: 'v' }, nf(k.lot) + ' lot'), h('div', { class: 'k' }, 'Ukuran (risiko 5%)')),
+        h('div', null, h('div', { class: 'v' }, nf(k.lot_2persen) + ' lot'), h('div', { class: 'k' }, 'Versi hati-hati 2%')),
+        h('div', null, h('div', { class: 'v' }, rpK(k.risiko_rp)), h('div', { class: 'k' }, 'Risiko ke SL'))))));
+    body.append(section('Alasan', null, null, h('div', { class: 'card', style: 'padding:6px 16px' }, h('ul', { class: 'reasons' },
+      k.alasan.map((a) => { const ok = a.startsWith('✓'), no = a.startsWith('✗');
+        return h('li', null, h('span', { class: 'mk ' + (ok ? 'ok' : no ? 'no' : '') }, ok ? '✓' : no ? '✗' : '•'), h('span', null, a.replace(/^[✓✗]\s*/, ''))); })))));
+    body.append(section('Indikator', null, null, h('div', { class: 'card' }, h('div', { class: 'kv', style: 'margin-top:0' },
+      h('div', null, h('div', { class: 'v' }, nf(k.rsi, 1)), h('div', { class: 'k' }, 'RSI mingguan')),
+      h('div', null, h('div', { class: 'v' }, nf(k.vol_x, 2) + '×'), h('div', { class: 'k' }, 'Volume vs rata-rata')),
+      h('div', null, h('div', { class: 'v' }, nf(k.atr)), h('div', { class: 'k' }, 'ATR mingguan')),
+      h('div', null, h('div', { class: 'v' }, rpK(k.nilai_transaksi)), h('div', { class: 'k' }, 'Transaksi/hari')),
+      h('div', null, h('div', { class: 'v' }, k.minggu_sinyal || '–'), h('div', { class: 'k' }, 'Minggu sinyal')),
+      h('div', null, h('div', { class: 'v' }, nf(k.skor)), h('div', { class: 'k' }, 'Skor'))))));
+  }
+  if (w && !k && !p) body.append(h('div', { class: 'card', style: 'margin-top:12px' }, h('div', { class: 'label' }, 'Status pantauan'), h('div', { style: 'margin-top:4px;font-weight:600' }, w.status)));
+
+  const terkait = D.berita.filter((b) => b.kode.includes(kode));
+  if (terkait.length) body.append(section('Berita terkait', null, null, ...terkait.slice(0, 5).map(kartuBerita)));
+
+  const foot = $('#screen-foot');
+  foot.replaceChildren();
+  if (p) {
+    foot.append(h('button', { class: 'btn sell', onclick: () => openComposer('jual', { kode, lot: p.lot, harga: p.harga }) }, 'Catat jual'),
+      h('button', { class: 'btn ghost', onclick: () => openComposer('sl', { kode, harga: p.sl }) }, 'Ubah SL/TP'));
+  } else if (k) {
+    foot.append(h('button', { class: 'btn buy', onclick: () => openComposer('beli', { kode, lot: k.lot, harga: Math.min(k.harga, k.entry_atas), sl: k.sl, tp: k.tp1 }) }, 'Catat beli ' + kode));
+  } else if (w) {
+    foot.append(h('button', { class: 'btn ghost', onclick: () => openComposer('beli', { kode, harga: w.harga }) }, 'Catat beli ' + kode));
+  }
+  foot.hidden = !foot.childElementCount;
+}
+
+/* ---------- grafik candlestick ---------- */
+function ticks(lo, hi, n) {
+  const span = hi - lo || 1, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= step0) || step0;
+  const out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(Math.round(v * 1e6) / 1e6);
+  return out;
+}
+
+function candleChart(box, read, legend, rows, lv, maNames) {
+  box.replaceChildren(); read.replaceChildren(); legend.replaceChildren();
+  if (!rows.length) {
+    box.append(h('div', { class: 'empty', style: 'padding:40px 10px' }, 'Belum ada data grafik untuk saham ini.', h('br'), h('span', { class: 'cap' }, 'Grafik tersedia untuk kandidat & posisi di laporan terakhir.')));
+    return;
+  }
+  const W = Math.max(280, box.clientWidth || 340), narrow = W < 420;
+  const Hp = narrow ? 230 : 300, Hv = 44, gap = 8, bot = 18, padL = 2, padR = 54;
+  const H = Hp + gap + Hv + bot;
+  const levels = [['SL', lv.sl, 'var(--down)'], ['TP1', lv.tp1, 'var(--up)'], ['TP2', lv.tp2, 'var(--up)'], ['Avg', lv.avg, 'var(--fg-2)']].filter((x) => num(x[1]) != null);
+  const vals = rows.flatMap((d) => [d.low, d.high]);
+  // level hanya diperluas bila tidak terlalu jauh (agar candle tetap terbaca)
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  for (const [, v] of levels) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  if (num(lv.entry_bawah) != null) { lo = Math.min(lo, lv.entry_bawah); hi = Math.max(hi, lv.entry_atas); }
+  const padY = (hi - lo) * 0.04; lo -= padY; hi += padY;
+  const y = (v) => 4 + ((hi - v) / (hi - lo)) * (Hp - 8);
+  const n = rows.length, step = (W - padL - padR) / n, bw = Math.max(1, Math.min(10, step * 0.66));
+  const cx = (i) => padL + step * (i + 0.5);
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Grafik candlestick ' + rows[0].kode });
+
+  for (const t of ticks(lo, hi, 4)) {
+    svg.append(sv('line', { x1: padL, x2: W - padR, y1: y(t), y2: y(t), stroke: 'var(--line)', 'stroke-width': 1 }));
+    if (!levels.some(([, v]) => Math.abs(y(v) - y(t)) < 13)) svg.append(sv('text', { x: W - padR + 6, y: y(t) + 3 }, nf(t)));
+  }
+  if (num(lv.entry_bawah) != null) svg.append(sv('rect', { x: padL, width: W - padL - padR, y: y(lv.entry_atas), height: Math.max(1, y(lv.entry_bawah) - y(lv.entry_atas)), fill: 'var(--blue)', opacity: 0.16 }));
+  const ma = ['ma_a', 'ma_b', 'ma_c'], maCol = ['var(--gold)', 'var(--blue)', '#b18cff'];
+  ma.forEach((m, j) => {
+    if (!maNames[j]) return;
+    let d = '';
+    rows.forEach((r, i) => { if (r[m] != null) d += (d ? 'L' : 'M') + cx(i).toFixed(1) + ',' + y(r[m]).toFixed(1); });
+    if (d) svg.append(sv('path', { d, fill: 'none', stroke: maCol[j], 'stroke-width': 1.4, opacity: 0.9 }));
+  });
+  const yv = (v, mx) => Hp + gap + Hv - (v / mx) * Hv;
+  const vmax = Math.max(...rows.map((r) => r.volume || 0)) || 1;
+  rows.forEach((r, i) => {
+    const up = r.close >= r.open, col = up ? 'var(--up)' : 'var(--down)';
+    svg.append(sv('line', { x1: cx(i), x2: cx(i), y1: y(r.high), y2: y(r.low), stroke: col, 'stroke-width': 1 }));
+    svg.append(sv('rect', { x: cx(i) - bw / 2, width: bw, y: y(Math.max(r.open, r.close)), height: Math.max(1, Math.abs(y(r.open) - y(r.close))), fill: col, rx: 0.5 }));
+    svg.append(sv('rect', { x: cx(i) - bw / 2, width: bw, y: yv(r.volume || 0, vmax), height: Hp + gap + Hv - yv(r.volume || 0, vmax), fill: col, opacity: 0.35 }));
+  });
+  for (const [nama, v, col] of levels) {
+    svg.append(sv('line', { x1: padL, x2: W - padR, y1: y(v), y2: y(v), stroke: col, 'stroke-dasharray': '4 3', 'stroke-width': 1.2 }));
+    const tag = sv('g', null, sv('rect', { x: W - padR + 2, y: y(v) - 8, width: padR - 2, height: 16, rx: 4, fill: col }),
+      sv('text', { x: W - padR + 6, y: y(v) + 3.5, style: 'fill:var(--bg);font-weight:600' }, nama + ' ' + nf(v)));
+    svg.append(tag);
+  }
+  const last = rows[n - 1];
+  svg.append(sv('line', { x1: padL, x2: W - padR, y1: y(last.close), y2: y(last.close), stroke: 'var(--fg-2)', 'stroke-width': 0.6, 'stroke-dasharray': '1 2' }));
+  const tf = last.tf;
+  const fmtX = (s) => fmtTgl(s, tf === 'bulanan' ? { day: undefined } : tf === 'harian' ? { year: undefined } : {});
+  const nl = narrow ? 3 : 5;
+  for (let j = 0; j < nl; j++) {
+    const i = Math.round((j * (n - 1)) / (nl - 1));
+    svg.append(sv('text', { x: cx(i), y: H - 4, 'text-anchor': j === 0 ? 'start' : j === nl - 1 ? 'end' : 'middle' }, fmtX(rows[i].tanggal)));
+  }
+  const cross = sv('g', { opacity: 0 }, sv('line', { y1: 0, y2: Hp + gap + Hv, stroke: 'var(--fg-2)', 'stroke-width': 0.8 }), sv('circle', { r: 3.5, fill: 'var(--fg)' }));
+  svg.append(cross);
+  box.append(svg);
+
+  const tampil = (i) => {
+    const r = rows[i], up = r.close >= r.open;
+    read.replaceChildren(h('b', null, fmtTgl(r.tanggal, tf === 'bulanan' ? { day: undefined, month: 'long', year: 'numeric' } : { year: 'numeric' })),
+      h('span', null, 'B ' + nf(r.open)), h('span', null, 'T ' + nf(r.high)), h('span', null, 'R ' + nf(r.low)),
+      h('span', { class: up ? 'up' : 'down', style: 'font-weight:600' }, 'C ' + nf(r.close)), h('span', null, 'Vol ' + rpK(r.volume / LEMBAR).replace('Rp ', '') + ' lot'));
+  };
+  tampil(n - 1);
+  const at = (ev) => {
+    const rect = svg.getBoundingClientRect();
+    const x = ((ev.clientX - rect.left) / rect.width) * W;
+    const i = Math.max(0, Math.min(n - 1, Math.floor((x - padL) / step)));
+    cross.setAttribute('opacity', 1);
+    cross.firstChild.setAttribute('x1', cx(i)); cross.firstChild.setAttribute('x2', cx(i));
+    cross.lastChild.setAttribute('cx', cx(i)); cross.lastChild.setAttribute('cy', y(rows[i].close));
+    tampil(i);
+  };
+  const end = () => { cross.setAttribute('opacity', 0); tampil(n - 1); };
+  svg.addEventListener('pointerdown', at); svg.addEventListener('pointermove', at);
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointerleave', end); svg.addEventListener('pointercancel', end);
+
+  legend.append(h('span', null, h('i', { style: 'background:var(--up)' }), 'Naik'), h('span', null, h('i', { style: 'background:var(--down)' }), 'Turun'));
+  maNames.forEach((m, j) => { if (m && rows.some((r) => r[ma[j]] != null)) legend.append(h('span', null, h('i', { style: 'background:' + maCol[j] }), m)); });
+  if (num(lv.entry_bawah) != null) legend.append(h('span', null, h('i', { style: 'background:var(--blue);opacity:.4;height:8px' }), 'Area entry'));
+}
+
+/* ---------- grafik garis emas ---------- */
+function lineChart(box, read, seri) {
+  box.replaceChildren(); read.replaceChildren();
+  const rows = seri.filter((d) => num(d.spot) != null);
+  if (!rows.length) { box.append(h('div', { class: 'empty', style: 'padding:30px' }, 'Belum ada seri harga.')); return; }
+  const W = Math.max(280, box.clientWidth || 340), H = 190, padR = 50, bot = 18;
+  const vals = rows.flatMap((d) => [d.spot, d.ma20]).filter((v) => num(v) != null);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+  const y = (v) => 4 + ((hi - v) / (hi - lo)) * (H - bot - 8);
+  const n = rows.length, x = (i) => (i / (n - 1 || 1)) * (W - padR);
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Harga emas dunia Rp per gram, 52 minggu' });
+  const defs = sv('defs', null, sv('linearGradient', { id: 'gfill', x1: 0, x2: 0, y1: 0, y2: 1 },
+    sv('stop', { offset: '0%', 'stop-color': 'var(--gold)', 'stop-opacity': 0.28 }), sv('stop', { offset: '100%', 'stop-color': 'var(--gold)', 'stop-opacity': 0 })));
+  svg.append(defs);
+  for (const t of ticks(lo, hi, 4)) {
+    svg.append(sv('line', { x1: 0, x2: W - padR, y1: y(t), y2: y(t), stroke: 'var(--line)' }));
+    svg.append(sv('text', { x: W - padR + 6, y: y(t) + 3 }, nf(t / 1e6, 2) + ' jt'));
+  }
+  const path = (f) => rows.reduce((d, r, i) => (r[f] == null ? d : d + (d ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(r[f]).toFixed(1)), '');
+  const pSpot = path('spot');
+  svg.append(sv('path', { d: pSpot + `L${x(n - 1)},${H - bot}L0,${H - bot}Z`, fill: 'url(#gfill)' }));
+  svg.append(sv('path', { d: path('ma20'), fill: 'none', stroke: 'var(--fg-3)', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' }));
+  svg.append(sv('path', { d: pSpot, fill: 'none', stroke: 'var(--gold)', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  [0, Math.floor((n - 1) / 2), n - 1].forEach((i, j) => svg.append(sv('text', { x: x(i), y: H - 4, 'text-anchor': ['start', 'middle', 'end'][j] }, fmtTgl(rows[i].minggu, { day: undefined }))));
+  const cross = sv('g', { opacity: 0 }, sv('line', { y1: 0, y2: H - bot, stroke: 'var(--fg-2)', 'stroke-width': 0.8 }), sv('circle', { r: 4, fill: 'var(--gold)' }));
+  svg.append(cross);
+  box.append(svg);
+  const tampil = (i) => {
+    const r = rows[i];
+    read.replaceChildren(h('b', null, 'Minggu ' + fmtTgl(r.minggu, { year: 'numeric' })), h('span', null, rp(r.spot) + '/gr'), r.ma20 != null ? h('span', { class: 'faint' }, 'MA20 ' + rpK(r.ma20)) : null);
+  };
+  tampil(n - 1);
+  const at = (ev) => {
+    const rect = svg.getBoundingClientRect();
+    const px = ((ev.clientX - rect.left) / rect.width) * W;
+    const i = Math.max(0, Math.min(n - 1, Math.round((px / (W - padR)) * (n - 1))));
+    cross.setAttribute('opacity', 1);
+    cross.firstChild.setAttribute('x1', x(i)); cross.firstChild.setAttribute('x2', x(i));
+    cross.lastChild.setAttribute('cx', x(i)); cross.lastChild.setAttribute('cy', y(rows[i].spot));
+    tampil(i);
+  };
+  const end = () => { cross.setAttribute('opacity', 0); tampil(n - 1); };
+  svg.addEventListener('pointerdown', at); svg.addEventListener('pointermove', at);
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointerleave', end); svg.addEventListener('pointercancel', end);
+}
+
+/* ---------- sheet ---------- */
+let sheetOnClose = null;
+function openSheet(title, content, onClose) {
+  $('#sheet-title').textContent = title;
+  $('#sheet-body').replaceChildren(...[].concat(content));
+  $('#sheet-body').scrollTop = 0;
+  sheetOnClose = onClose || null;
+  $('#scrim').classList.add('open');
+  $('#sheet').classList.add('open');
+}
+function closeSheet() {
+  if (sheetOnClose) { const f = sheetOnClose; sheetOnClose = null; f(); }
+  $('#scrim').classList.remove('open');
+  $('#sheet').classList.remove('open');
+  $('#sheet').style.transform = '';
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();
+}
+
+function field(label, attrs, unit) {
+  const inp = h('input', Object.assign({ autocomplete: 'off', autocorrect: 'off', spellcheck: 'false' }, attrs));
+  return { el: h('label', { class: 'field' }, h('label', null, label), inp, unit ? h('span', { class: 'unit' }, unit) : null), inp };
+}
+
+/* ---------- penyusun perintah Telegram ---------- */
+const SPEK = {
+  beli: { judul: 'Catat beli', f: [['kode', 'Kode saham', 'text'], ['lot', 'Lot', 'int'], ['harga', 'Harga beli', 'num'], ['sl', 'Stop loss', 'num', true], ['tp', 'Target', 'num', true]] },
+  jual: { judul: 'Catat jual', f: [['kode', 'Kode saham', 'text'], ['lot', 'Lot', 'int'], ['harga', 'Harga jual', 'num']] },
+  sl: { judul: 'Ubah stop loss', f: [['kode', 'Kode saham', 'text'], ['harga', 'SL baru', 'num']] },
+  tp: { judul: 'Ubah target', f: [['kode', 'Kode saham', 'text'], ['harga', 'TP baru', 'num']] },
+  setor: { judul: 'Setor dana', f: [['jumlah', 'Jumlah', 'num']] },
+  tarik: { judul: 'Tarik dana', f: [['jumlah', 'Jumlah', 'num']] },
+  modal: { judul: 'Atur modal awal', f: [['jumlah', 'Modal awal', 'num']] },
+  beliemas: { judul: 'Catat beli emas', f: [['gram', 'Gram', 'dec'], ['harga', 'Harga/gram', 'num']] },
+  jualemas: { judul: 'Catat jual emas', f: [['gram', 'Gram', 'dec'], ['harga', 'Buyback/gram', 'num']] },
+  porto: { judul: 'Ringkasan portofolio', f: [] },
+  bantuan: { judul: 'Daftar perintah', f: [] },
+};
+
+function openComposer(type, preset = {}) {
+  const sp = SPEK[type];
+  const inputs = {};
+  const group = h('div', { class: 'form-group' });
+  for (const [key, label, kind, opsional] of sp.f) {
+    const isText = kind === 'text';
+    const { el, inp } = field(label, {
+      type: 'text', inputmode: isText ? 'text' : kind === 'int' ? 'numeric' : 'decimal',
+      autocapitalize: isText ? 'characters' : 'off', placeholder: opsional ? 'opsional' : isText ? 'BBRI' : '0',
+      value: preset[key] != null && preset[key] !== '' ? (isText ? preset[key] : kind === 'dec' ? String(preset[key]).replace('.', ',') : nf(Math.round(preset[key]))) : '',
+    }, key === 'lot' ? 'lot' : key === 'gram' ? 'gr' : (key === 'kode' ? null : 'Rp'));
+    inputs[key] = inp;
+    group.append(el);
+  }
+  const cmdEl = h('div', { class: 'cmd' });
+  const calc = h('div', { class: 'calc' });
+  const alerts = h('div', { class: 'alerts' });
+  const btnKirim = h('button', { class: 'btn primary' }, 'Salin & buka Telegram');
+  const btnSalin = h('button', { class: 'btn ghost small' }, 'Salin saja');
+  const btnProses = cfg.token && !cfg.demo ? h('button', { class: 'btn ghost small' }, sv('svg', { viewBox: '0 0 24 24', width: 16, height: 16, style: 'color:var(--gold)', svg: IC.bolt }), 'Proses sekarang') : null;
+
+  const val = (k) => (inputs[k] ? (k === 'kode' ? inputs[k].value.trim().toUpperCase() : parseNum(inputs[k].value)) : null);
+  let cmd = '';
+  const update = () => {
+    const v = Object.fromEntries(Object.keys(inputs).map((k) => [k, val(k)]));
+    const errs = [], warns = [];
+    calc.replaceChildren();
+    const row = (k, x, c) => calc.append(h('span', { class: 'muted' }, k), h('span', { class: c || '' }, x));
+    let ok = true;
+    for (const [key, label, , opsional] of sp.f) if (!opsional && (v[key] == null || v[key] === '')) ok = false;
+    if (v.kode != null && v.kode && !/^[A-Z]{4}$/.test(v.kode)) warns.push('Kode saham IDX biasanya 4 huruf.');
+    const pos = v.kode ? D && D.posisi.find((p) => p.kode === v.kode) : null;
+    const r = D ? D.ringkasan : {};
+    if (type === 'beli') {
+      cmd = ['/beli', v.kode, v.lot != null ? Math.round(v.lot) : '', v.harga != null ? angkaCmd(v.harga) : ''].join(' ');
+      if (v.sl != null) cmd += ' ' + angkaCmd(v.sl); else if (v.tp != null) cmd += ' 0';
+      if (v.tp != null) cmd += ' ' + angkaCmd(v.tp);
+      if (v.lot && v.harga) {
+        const nilai = v.lot * LEMBAR * v.harga, biaya = nilai * (1 + FEE_BELI);
+        row('Biaya (termasuk fee)', rp(biaya));
+        if (r.kas != null) { row('Sisa kas', rp(r.kas - biaya), r.kas - biaya < 0 ? 'down' : ''); if (r.kas - biaya < 0) errs.push('Kas tidak cukup untuk pembelian ini.'); }
+        if (v.sl != null) {
+          if (v.sl >= v.harga) errs.push('Stop loss harus di bawah harga beli.');
+          const risk = (v.harga - v.sl) * v.lot * LEMBAR;
+          row('Risiko ke SL', rp(risk) + (r.ekuitas ? ' (' + nf((risk / r.ekuitas) * 100, 1) + '%)' : ''), 'down');
+          if (r.ekuitas && risk / r.ekuitas > D.risiko + 1e-9) warns.push('Risiko melebihi ' + nf(D.risiko * 100) + '% ekuitas. Kurangi lot.');
+        } else warns.push('Tanpa stop loss. Set nanti dengan /sl.');
+        if (v.tp != null && v.tp > v.harga) row('Potensi ke target', rp((v.tp - v.harga) * v.lot * LEMBAR), 'up');
+        if (v.sl == null && v.tp != null) warns.push('Target tanpa SL: perintah memakai SL 0 (tidak aktif).');
+      }
+      if (D && !pos && D.posisi.length >= D.maks) warns.push('Sudah ' + D.posisi.length + ' posisi terbuka (maks ' + D.maks + ').');
+    } else if (type === 'jual') {
+      cmd = ['/jual', v.kode, v.lot != null ? Math.round(v.lot) : '', v.harga != null ? angkaCmd(v.harga) : ''].join(' ');
+      if (v.kode && D && !pos) errs.push(v.kode + ' tidak ada di portofolio.');
+      if (pos && v.lot > pos.lot) errs.push('Kamu hanya pegang ' + pos.lot + ' lot ' + pos.kode + '.');
+      if (v.lot && v.harga) {
+        const hasil = v.lot * LEMBAR * v.harga * (1 - FEE_JUAL);
+        row('Uang diterima', rp(hasil));
+        if (pos) { const laba = hasil - v.lot * LEMBAR * pos.avg; row('Untung/rugi', rp(laba) + ' (' + pct((laba / (v.lot * LEMBAR * pos.avg)) * 100, 1) + ')', tone(laba)); }
+      }
+    } else if (type === 'sl' || type === 'tp') {
+      cmd = '/' + type + ' ' + v.kode + ' ' + (v.harga != null ? angkaCmd(v.harga) : '');
+      if (v.kode && D && !pos) errs.push(v.kode + ' tidak ada di portofolio.');
+      if (pos && v.harga != null) {
+        const ch = (v.harga / pos.avg - 1) * 100;
+        row(type === 'sl' ? 'Dari harga rata-rata' : 'Dari harga rata-rata', pct(ch, 1), tone(ch));
+        row(type === 'sl' ? 'Risiko/untung bila kena' : 'Untung bila tercapai', rp((v.harga * (1 - FEE_JUAL) - pos.avg) * pos.lot * LEMBAR), tone(v.harga - pos.avg));
+        if (type === 'sl' && v.harga >= pos.harga) warns.push('SL di atas harga terakhir: bot langsung menandai kena SL.');
+        if (type === 'tp' && v.harga <= pos.harga) warns.push('Target di bawah harga terakhir: bot langsung menandai sampai TP.');
+      }
+    } else if (['setor', 'tarik', 'modal'].includes(type)) {
+      cmd = '/' + type + ' ' + (v.jumlah != null ? angkaCmd(Math.round(v.jumlah)) : '');
+      if (v.jumlah) row('Jumlah', rp(v.jumlah));
+      if (type === 'modal' && D && D.posisi.length) errs.push('Masih ada posisi terbuka. Pakai setor atau tarik.');
+      if (type === 'tarik' && v.jumlah && r.kas != null && v.jumlah > r.kas) warns.push('Lebih besar dari kas (' + rp(r.kas) + ').');
+    } else if (type === 'beliemas' || type === 'jualemas') {
+      cmd = '/' + type + ' ' + (v.gram != null ? angkaCmd(v.gram) : '') + ' ' + (v.harga != null ? angkaCmd(v.harga) : '');
+      if (v.gram && v.harga) row(type === 'beliemas' ? 'Total bayar' : 'Total diterima', rp(v.gram * v.harga));
+      if (type === 'jualemas' && D && D.emas && v.gram > (D.emas.gram || 0)) errs.push('Emas tercatat hanya ' + nf(D.emas.gram, 2) + ' gr.');
+    } else {
+      cmd = '/' + type;
+    }
+    cmd = cmd.replace(/ +/g, ' ').trim();
+    cmdEl.textContent = cmd;
+    alerts.replaceChildren(...errs.map((t) => h('div', { class: 'bad' }, t)), ...warns.map((t) => h('div', null, t)));
+    btnKirim.disabled = !ok; btnSalin.disabled = !ok;
+  };
+  Object.values(inputs).forEach((i) => i.addEventListener('input', update));
+  update();
+
+  btnKirim.onclick = async () => { const okc = await salin(cmd); toast(okc ? 'Perintah disalin. Tempel & kirim ke bot.' : 'Salin manual perintahnya ya.'); setTimeout(bukaTelegram, 350); };
+  btnSalin.onclick = async () => { toast((await salin(cmd)) ? 'Disalin' : 'Tidak bisa menyalin otomatis'); };
+  if (btnProses) btnProses.onclick = dispatchNow;
+
+  const langkah = h('div', { class: 'group-note' }, h('ol', null,
+    h('li', null, 'Ketuk ', h('b', null, 'Salin & buka Telegram'), '.'),
+    h('li', null, 'Di chat bot, tempel lalu kirim.'),
+    h('li', null, btnProses ? 'Kembali ke sini dan ketuk Proses sekarang, atau tunggu jadwal bot (tiap jam 07:05–21:05 WIB).' : 'Bot memprosesnya di jadwal berikutnya (tiap jam 07:05–21:05 WIB).')));
+
+  const judul = sp.judul + (preset.kode ? ' ' + preset.kode : '');
+  let pilih = null;
+  if (type === 'sl' || type === 'tp') {
+    const pos = D && D.posisi.find((p) => p.kode === preset.kode);
+    pilih = h('div', { class: 'seg', style: 'margin-bottom:12px' }, [['sl', 'Stop loss'], ['tp', 'Target']].map(([t, l]) =>
+      h('button', { class: t === type ? 'on' : '', onclick: () => { if (t !== type) openComposer(t, { kode: preset.kode, harga: pos ? pos[t] : null }); } }, l)));
+  }
+  openSheet(judul, [pilih, sp.f.length ? group : null, h('div', { class: 'group-cap' }, 'Perintah untuk bot'), cmdEl, calc, alerts,
+    h('div', { class: 'btn-row', style: 'margin-top:16px' }, btnKirim), h('div', { class: 'btn-row', style: 'margin-top:8px' }, btnSalin, btnProses), langkah].filter(Boolean));
+  if (!preset.kode && inputs.kode) setTimeout(() => inputs.kode.focus(), 350);
+}
+
+async function salin(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+    const ta = h('textarea', { style: 'position:fixed;top:-100px;opacity:0' }); ta.value = t; document.body.append(ta);
+    ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } ta.remove(); return ok;
+  }
+}
+
+function bukaTelegram() {
+  const bot = (cfg.bot || '').replace(/^@/, '').trim();
+  window.location.href = bot ? 'tg://resolve?domain=' + encodeURIComponent(bot) : 'tg://';
+}
+
+async function dispatchNow() {
+  if (!cfg.token) { openSettings(); return; }
+  try {
+    const r = await fetch(`https://api.github.com/repos/${cfg.repo}/actions/workflows/swing.yml/dispatches`, {
+      method: 'POST', headers: { Authorization: 'Bearer ' + cfg.token.trim(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: cfg.branch || 'main', inputs: { slot: 'cek' } }) });
+    if (r.status === 204) {
+      toast('Bot dijalankan. Data diperbarui ±2 menit lagi.', 3500);
+      setTimeout(() => load(), 120000);
+      setTimeout(() => load(), 240000);
+    } else if (r.status === 403 || r.status === 404) toast('Token belum punya izin Actions: Read and write.', 4000);
+    else toast('GitHub menjawab HTTP ' + r.status, 3500);
+  } catch (e) { toast('Tidak bisa terhubung ke GitHub.', 3000); }
+}
+
+/* ---------- pengaturan ---------- */
+function openSettings() {
+  const fRepo = field('Repo', { type: 'text', value: cfg.repo, autocapitalize: 'off', placeholder: 'pemilik/repo' });
+  const fBranch = field('Branch', { type: 'text', value: cfg.branch, autocapitalize: 'off', placeholder: 'main' });
+  const fToken = field('Token', { type: 'password', value: cfg.token, autocapitalize: 'off', placeholder: 'github_pat_…' });
+  const fBot = field('Bot', { type: 'text', value: cfg.bot, autocapitalize: 'off', placeholder: 'nama_bot (tanpa @)' });
+  const demo = h('input', { type: 'checkbox' }); demo.checked = !!cfg.demo;
+  const tema = h('div', { class: 'seg' }, [['light', 'Terang'], ['dark', 'Gelap'], ['auto', 'Ikut iPhone']].map(([k, t]) =>
+    h('button', { class: cfg.theme === k ? 'on' : '', onclick: (ev) => { cfg.theme = k; applyTheme(); tema.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === ev.currentTarget)); } }, t)));
+  const status = h('div', { class: 'group-note' });
+  const simpan = () => {
+    const before = JSON.stringify([cfg.repo, cfg.branch, cfg.token, cfg.demo]);
+    cfg.repo = fRepo.inp.value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '') || DEF_CFG.repo;
+    cfg.branch = fBranch.inp.value.trim() || 'main';
+    cfg.token = fToken.inp.value.trim();
+    cfg.bot = fBot.inp.value.trim().replace(/^@/, '');
+    cfg.demo = demo.checked;
+    store.set(KEY.cfg, cfg);
+    return before !== JSON.stringify([cfg.repo, cfg.branch, cfg.token, cfg.demo]);
+  };
+  const tes = h('button', { class: 'btn primary small', onclick: async () => {
+    simpan();
+    if (!cfg.token) { status.textContent = 'Isi token dulu.'; return; }
+    status.textContent = 'Menghubungi GitHub…';
+    try { const t = await gh('data/latest.json'); status.textContent = t ? '✓ Terhubung. Data berhasil dibaca.' : '✗ File data/latest.json tidak ditemukan. Cek repo, branch, dan akses token.'; if (t) load(); }
+    catch (e) { status.textContent = '✗ ' + e.message; }
+  } }, 'Simpan & tes koneksi');
+
+  openSheet('Pengaturan', [
+    h('div', { class: 'group-cap' }, 'Sumber data · GitHub'),
+    h('div', { class: 'form-group' }, fRepo.el, fBranch.el, fToken.el),
+    h('div', { class: 'btn-row', style: 'margin-top:4px' }, tes), status,
+    h('div', { class: 'group-note' }, 'Cara membuat token (sekali saja):', h('ol', null,
+      h('li', null, 'Buka ', h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener noreferrer' }, 'github.com → Fine-grained token'), '.'),
+      h('li', null, 'Repository access: ', h('b', null, 'Only select repositories'), ' → swing-trade.'),
+      h('li', null, 'Permissions → Contents: ', h('b', null, 'Read-only'), '. Opsional, Actions: ', h('b', null, 'Read and write'), ' untuk tombol Proses sekarang.'),
+      h('li', null, 'Generate, salin, tempel di atas.')),
+      'Token hanya disimpan di iPhone ini, tidak dikirim ke mana pun selain GitHub.'),
+    h('div', { class: 'group-cap' }, 'Telegram'),
+    h('div', { class: 'form-group' }, fBot.el),
+    h('div', { class: 'group-note' }, 'Username bot dari BotFather. Dipakai tombol "Salin & buka Telegram" untuk langsung membuka chat bot.'),
+    h('div', { class: 'group-cap' }, 'Tampilan'),
+    h('div', { class: 'form-group', style: 'padding:8px' }, tema),
+    h('div', { class: 'form-group' }, h('label', { class: 'field' }, h('label', { style: 'width:auto' }, 'Mode demo'), h('span', { class: 'toggle' }, demo, h('span')))),
+    h('div', { class: 'group-note' }, 'Demo memakai angka contoh. Otomatis aktif selama token belum diisi.'),
+    h('div', { class: 'group-cap' }, 'Lainnya'),
+    h('div', { class: 'list' },
+      h('div', { class: 'list-item', onclick: () => { store.del(KEY.cache); toast('Data tersimpan dihapus'); } }, h('div', { class: 'grow' }, 'Hapus data tersimpan')),
+      h('div', { class: 'list-item', style: 'color:var(--down)', onclick: () => {
+        store.del(KEY.cache); store.del(KEY.cfg); cfg = Object.assign({}, DEF_CFG); applyTheme(); S.raw = null; closeSheet(); load(); toast('Token & data dihapus dari perangkat'); } },
+      h('div', { class: 'grow' }, 'Keluar: hapus token & data'))),
+    h('p', { class: 'foot-note' }, 'Swing IDX v' + VERSION + ' · data dari ' + cfg.repo),
+  ], () => { if (simpan()) { S.raw = null; load(); } });
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = cfg.theme || 'light';
+  store.set(KEY.cfg, cfg);
+}
+
+/* ---------- gestur ---------- */
+function setupGestures() {
+  // tarik untuk muat ulang
+  const ptr = $('#ptr');
+  let y0 = null, dy = 0;
+  document.querySelectorAll('.page').forEach((pg) => {
+    pg.addEventListener('scroll', onScroll, { passive: true });
+    pg.addEventListener('touchstart', (e) => { y0 = pg.scrollTop <= 0 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+    pg.addEventListener('touchmove', (e) => {
+      if (y0 == null) return;
+      dy = e.touches[0].clientY - y0;
+      if (dy > 0) { const t = Math.min(dy / 2.2, 70); ptr.style.opacity = Math.min(1, dy / 120); ptr.style.transform = `translateY(${t}px) rotate(${dy * 2}deg)`; }
+    }, { passive: true });
+    pg.addEventListener('touchend', () => {
+      if (y0 != null && dy > 110) load(true);
+      y0 = null; ptr.style.transition = 'opacity .2s, transform .2s'; ptr.style.opacity = 0; ptr.style.transform = '';
+      setTimeout(() => { ptr.style.transition = ''; }, 220);
+    });
+  });
+  // geser dari tepi kiri untuk kembali
+  const sc = $('#screen');
+  let x0 = null, dx = 0;
+  sc.addEventListener('touchstart', (e) => { const t = e.touches[0]; x0 = t.clientX < 28 ? t.clientX : null; dx = 0; }, { passive: true });
+  sc.addEventListener('touchmove', (e) => { if (x0 == null) return; dx = Math.max(0, e.touches[0].clientX - x0); sc.style.transition = 'none'; sc.style.transform = `translateX(${dx}px)`; }, { passive: true });
+  sc.addEventListener('touchend', () => { if (x0 == null) return; sc.style.transition = ''; if (dx > 90) closeDetail(); else sc.style.transform = ''; x0 = null; });
+  // tarik sheet ke bawah untuk menutup
+  const sh = $('#sheet');
+  let s0 = null, sd = 0;
+  const startSheet = (e) => { s0 = e.touches[0].clientY; sd = 0; };
+  [$('.sheet-grab'), $('.sheet-head')].forEach((el) => el.addEventListener('touchstart', startSheet, { passive: true }));
+  sh.addEventListener('touchmove', (e) => { if (s0 == null) return; sd = Math.max(0, e.touches[0].clientY - s0); sh.style.transition = 'none'; sh.style.transform = `translateY(${sd}px)`; }, { passive: true });
+  sh.addEventListener('touchend', () => { if (s0 == null) return; sh.style.transition = ''; if (sd > 110) closeSheet(); else sh.style.transform = ''; s0 = null; });
+}
+
+/* ---------- mulai ---------- */
+function init() {
+  applyTheme();
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+  $('#btn-refresh').addEventListener('click', () => load(true));
+  $('#btn-settings').addEventListener('click', openSettings);
+  $('#screen-back').addEventListener('click', closeDetail);
+  $('#scrim').addEventListener('click', closeSheet);
+  $('#sheet-done').addEventListener('click', closeSheet);
+  setupGestures();
+
+  // tampilkan cache dulu supaya app langsung terisi, lalu ambil data baru
+  const c = store.get(KEY.cache);
+  if (cfg.token && !cfg.demo && c && c.repo === cfg.repo && c.raw) { S.raw = c.raw; S.src = 'cache'; S.fetchedAt = c.fetchedAt; derive(); }
+  renderAll();
+  load();
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && (!S.fetchedAt || Date.now() - new Date(S.fetchedAt) > 5 * 60e3)) load();
+  });
+  let lebar = window.innerWidth;
+  window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - lebar) > 40) { lebar = window.innerWidth; renderAll(); } });
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        nw && nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('Versi baru terpasang. Tutup & buka lagi app-nya.', 5000);
+        });
+      });
+    }).catch(() => { /* tanpa offline */ });
+  }
+}
+
+init();
