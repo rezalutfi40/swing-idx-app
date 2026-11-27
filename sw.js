@@ -1,6 +1,6 @@
 /* Service worker: simpan kerangka app agar terbuka cepat & tetap bisa dibuka saat offline.
    Data dari api.github.com TIDAK disimpan di sini (app menyimpannya sendiri). */
-const CACHE = 'swingidx-v1.1.0';
+const CACHE = 'swingidx-v1.2.0';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'demo.json',
   'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 
@@ -16,6 +16,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('/feed.json')) return; // data selalu dari jaringan; app menyimpan salinannya sendiri
   // jaringan dulu, cache bila offline: perubahan app langsung terpakai saat online
   e.respondWith(
     fetch(e.request).then((res) => {

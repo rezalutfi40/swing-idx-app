@@ -357,3 +357,8 @@ a { color: inherit; text-decoration: none; }
 :root[data-theme="light"] .sheet { background: var(--bg); }
 :root[data-theme="light"] .screen { box-shadow: -10px 0 30px rgba(0,0,0,.08); }
 :root[data-theme="light"] .scrim { background: rgba(0,0,0,.3); }
+
+.lock .em { font-size: 34px; }
+details.lanjutan > summary { list-style: none; }
+details.lanjutan > summary::-webkit-details-marker { display: none; }
+details.lanjutan[open] > summary { color: var(--fg); }

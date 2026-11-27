@@ -1,13 +1,14 @@
 /* Swing IDX — PWA untuk iPhone.
- * Membaca data/latest.json, data/portfolio.json, data/berita.json dan data/catatan_ai.md
- * dari repo swing-trade lewat GitHub API (token disimpan hanya di perangkat ini).
+ * Data dibaca dari feed.json (dikirim bot ke repo app ini): rekomendasi terbuka tanpa login,
+ * portofolio terenkripsi AES-256-GCM dan dibuka dengan PIN sekali per perangkat.
+ * Opsional (Lanjutan): token GitHub untuk membaca repo swing-trade langsung & tombol Proses sekarang.
  * Transaksi tetap dicatat lewat bot Telegram: app menyusun perintahnya, lalu membuka Telegram. */
 'use strict';
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const FEE_BELI = 0.0015, FEE_JUAL = 0.0025, LEMBAR = 100, PERINGATAN_DEKAT_SL = 0.02, TIME_STOP_HARI = 35;
 const DEF_CFG = { repo: 'rezalutfi40/swing-trade', branch: 'main', token: '', bot: '', theme: 'light', demo: false };
-const KEY = { cfg: 'swingidx.cfg', cache: 'swingidx.cache' };
+const KEY = { cfg: 'swingidx.cfg', cache: 'swingidx.cache', feed: 'swingidx.feed', kunci: 'swingidx.kunci' };
 
 /* ---------- penyimpanan ---------- */
 const store = {
@@ -17,7 +18,7 @@ const store = {
 };
 let cfg = Object.assign({}, DEF_CFG, store.get(KEY.cfg, {}));
 if (!cfg.temaV2) { cfg.theme = 'light'; cfg.temaV2 = true; } // v1.1: tema terang jadi bawaan
-const S = { raw: null, src: 'none', fetchedAt: null, error: null, loading: false, tab: 'home',
+const S = { raw: null, src: 'none', fetchedAt: null, error: null, loading: false, tab: 'home', feed: null, locked: false, portoAda: false, feedHilang: false,
   newsFilter: 'semua', newsView: 'alert', sortK: 'skor', tf: 'mingguan', detail: null };
 let D = null; // data turunan
 
@@ -133,17 +134,47 @@ async function gh(path) {
   return r.text();
 }
 
+/* ---------- enkripsi porto (pasangan publish_feed.py) ---------- */
+const b64d = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+const b64e = (u) => btoa(String.fromCharCode(...u));
+async function turunkanKunci(pin, p) {
+  const dasar = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64d(p.salt), iterations: p.iter }, dasar, 256);
+  return new Uint8Array(bits);
+}
+async function dekripsi(p, raw) {
+  const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const isi = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(p.iv) }, k, b64d(p.ct));
+  return JSON.parse(new TextDecoder().decode(isi));
+}
+
+/** Pasang feed: buka porto bila kunci tersimpan di perangkat ini, kalau tidak pakai bagian publik. */
+async function pakaiFeed(feed) {
+  S.feed = feed;
+  S.portoAda = !!feed.porto;
+  const k = store.get(KEY.kunci);
+  if (feed.porto && k && k.salt === feed.porto.salt) {
+    try {
+      const d = await dekripsi(feed.porto, b64d(k.k));
+      S.raw = { latest: d.latest || {}, berita: d.berita, catatan: d.catatan || '', portfolio: d.portfolio };
+      S.locked = false;
+      return;
+    } catch (e) { store.del(KEY.kunci); } // PIN diganti di bot: minta PIN lagi
+  }
+  const p = feed.publik || {};
+  S.raw = { latest: p.latest || {}, berita: p.berita, catatan: p.catatan || '', portfolio: null };
+  S.locked = true;
+}
+
 async function load(manual) {
   if (S.loading) return;
   S.loading = true;
   setRefreshing(true);
   try {
-    if (!cfg.token || cfg.demo) {
-      const r = await fetch('demo.json', { cache: 'no-cache' });
-      const d = await r.json();
-      S.raw = { latest: d.latest, berita: d.berita, catatan: d.catatan, portfolio: null };
-      S.src = 'demo';
-    } else {
+    S.feedHilang = false;
+    if (cfg.demo) {
+      await pakaiDemo();
+    } else if (cfg.token) {
       const [lt, br, ct, pf] = await Promise.all([
         gh('data/latest.json'),
         gh('data/berita.json').catch(() => null),
@@ -153,8 +184,19 @@ async function load(manual) {
       if (lt == null) throw new Error('data/latest.json tidak ditemukan. Cek nama repo, branch, dan akses token ke repo itu.');
       const parse = (t) => { try { return t ? JSON.parse(t) : null; } catch (e) { return null; } };
       S.raw = { latest: JSON.parse(lt), berita: parse(br), catatan: ct || '', portfolio: parse(pf) };
-      S.src = 'live';
+      S.src = 'live'; S.locked = false; S.portoAda = true;
       store.set(KEY.cache, { raw: S.raw, fetchedAt: new Date().toISOString(), repo: cfg.repo });
+    } else {
+      let r;
+      try { r = await fetch('feed.json?t=' + Date.now(), { cache: 'no-store' }); } catch (e) { throw new Error('Tidak ada koneksi internet.'); }
+      if (r.status === 404) { S.feedHilang = true; await pakaiDemo(); }
+      else if (!r.ok) throw new Error('Server menjawab HTTP ' + r.status + '.');
+      else {
+        const feed = await r.json();
+        await pakaiFeed(feed);
+        S.src = 'feed';
+        store.set(KEY.feed, { feed, fetchedAt: new Date().toISOString() });
+      }
     }
     S.fetchedAt = new Date().toISOString();
     S.error = null;
@@ -162,10 +204,15 @@ async function load(manual) {
   } catch (e) {
     S.error = e.message || String(e);
     if (!S.raw || S.src === 'demo') {
-      const c = store.get(KEY.cache);
-      if (c && c.repo === cfg.repo && c.raw) { S.raw = c.raw; S.src = 'cache'; S.fetchedAt = c.fetchedAt; }
-      else { S.raw = null; S.src = 'none'; }
-    } else if (S.src === 'live') S.src = 'cache';
+      if (cfg.token) {
+        const c = store.get(KEY.cache);
+        if (c && c.repo === cfg.repo && c.raw) { S.raw = c.raw; S.src = 'cache'; S.fetchedAt = c.fetchedAt; S.locked = false; }
+      } else {
+        const c = store.get(KEY.feed);
+        if (c && c.feed) { await pakaiFeed(c.feed); S.src = 'cache'; S.fetchedAt = c.fetchedAt; }
+      }
+      if (!S.raw) S.src = 'none';
+    } else if (S.src === 'live' || S.src === 'feed') S.src = 'cache';
     if (manual) toast(S.error, 4000);
   } finally {
     S.loading = false;
@@ -173,6 +220,13 @@ async function load(manual) {
     derive();
     renderAll();
   }
+}
+
+async function pakaiDemo() {
+  const r = await fetch('demo.json', { cache: 'no-cache' });
+  const d = await r.json();
+  S.raw = { latest: d.latest, berita: d.berita, catatan: d.catatan, portfolio: null };
+  S.src = 'demo'; S.locked = false; S.portoAda = false;
 }
 
 function setRefreshing(on) {
@@ -253,7 +307,7 @@ function derive() {
   for (const p of posisi) level[p.kode] = Object.assign({}, level[p.kode] || {}, { sl: p.sl, tp1: p.tp, avg: p.avg });
 
   D = {
-    L, kandidat, posisi, grafik, level, harga, berita, negTinggi,
+    locked: S.locked, L, kandidat, posisi, grafik, level, harga, berita, negTinggi,
     ringkasan: { modal_awal: modalAwal, kas, nilai_saham: nilaiSaham, ekuitas, pl_total: plTotal,
       pl_total_pct: modalAwal ? (plTotal / modalAwal) * 100 : 0, terealisasi, belumDinilai },
     emas: L.emas || null,
@@ -322,7 +376,9 @@ function noData(el, title) {
 function banners() {
   const out = [];
   if (S.src === 'demo') out.push(h('div', { class: 'banner info', onclick: () => openSettings() }, h('div', { class: 'ic' }, 'i'),
-    h('div', null, h('b', null, 'Mode demo, angka contoh'), h('span', null, 'Isi token GitHub di Pengaturan untuk melihat data botmu.'))));
+    h('div', null, h('b', null, 'Mode demo, angka contoh'), h('span', null, S.feedHilang
+      ? 'Feed data dari bot belum tersedia. Muncul otomatis setelah workflow feed-app berjalan.'
+      : 'Matikan Mode demo di Pengaturan untuk melihat data botmu.'))));
   if (S.error && S.src !== 'demo') out.push(h('div', { class: 'banner err', onclick: () => load(true) }, h('div', { class: 'ic' }, '!'),
     h('div', null, h('b', null, S.src === 'cache' ? 'Menampilkan data tersimpan' : 'Gagal memuat'), h('span', null, S.error + ' Ketuk untuk coba lagi.'))));
   return out;
@@ -395,7 +451,8 @@ function kartuKandidat(k) {
     h('div', { class: 'kv' },
       h('div', null, h('div', { class: 'v' }, nf(k.harga)), h('div', { class: 'k' }, 'Harga terakhir')),
       h('div', null, h('div', { class: 'v' }, nf(k.rr, 1)), h('div', { class: 'k' }, 'Risk : reward')),
-      h('div', null, h('div', { class: 'v' }, nf(k.lot) + ' lot'), h('div', { class: 'k' }, 'Risiko ' + rpK(k.risiko_rp)))));
+      k.lot != null ? h('div', null, h('div', { class: 'v' }, nf(k.lot) + ' lot'), h('div', { class: 'k' }, 'Risiko ' + rpK(k.risiko_rp)))
+        : h('div', null, h('div', { class: 'v' }, nf(k.skor)), h('div', { class: 'k' }, 'Skor'))));
 }
 
 function itemPosisi(p) {
@@ -439,6 +496,12 @@ function kategoriEmas(k) {
   return { beli_diskon: 'up', cicil: 'up', tunggu_koreksi: 'warn', hindari: 'down' }[k] || '';
 }
 
+function kartuKunci(judul, teks) {
+  return h('div', { class: 'card empty lock' }, h('div', { class: 'em' }, '🔒'), h('b', null, judul), h('div', null, teks),
+    S.portoAda ? h('div', { class: 'btn-row' }, h('button', { class: 'btn primary small', onclick: () => openUnlock() }, 'Buka dengan PIN'))
+      : h('div', { class: 'cap', style: 'margin-top:8px' }, 'PIN porto belum diatur di bot (secret PORTO_PIN).'));
+}
+
 /* ---------- halaman: Ringkasan ---------- */
 function heroPorto() {
   const r = D.ringkasan;
@@ -456,7 +519,7 @@ function heroPorto() {
 
 function renderHome(el) {
   if (!D) return noData(el, 'Ringkasan');
-  el.replaceChildren(...pageHead('Ringkasan'), heroPorto(), ...banners());
+  el.replaceChildren(...pageHead('Ringkasan'), D.locked ? kartuKunci('Portofolio terkunci', 'Rekomendasi tetap terbuka untuk siapa saja. Ekuitas & posisimu dibuka dengan PIN, sekali per perangkat.') : heroPorto(), ...banners());
   if (D.negTinggi > 0) el.append(h('div', { class: 'banner', onclick: () => switchTab('berita') }, h('div', { class: 'ic' }, '!'),
     h('div', null, h('b', null, D.negTinggi + ' berita negatif berdampak tinggi'), h('span', null, 'Baca dulu sebelum masuk posisi baru.'))));
   if (D.ringkasan.belumDinilai) el.append(h('div', { class: 'banner info', onclick: () => switchTab('porto') }, h('div', { class: 'ic' }, '↻'),
@@ -467,7 +530,7 @@ function renderHome(el) {
     top.length ? h('div', { class: 'hscroll' }, top.map(miniKandidat))
       : h('div', { class: 'card empty', style: 'padding:22px' }, h('b', null, 'Belum ada kandidat'), 'Tidak ada saham yang lolos kriteria. Tidak masuk juga keputusan yang baik.')));
 
-  el.append(section('Posisi terbuka', D.posisi.length ? nf(D.posisi.length) + ' dari ' + D.maks : null, () => switchTab('porto'),
+  if (!D.locked) el.append(section('Posisi terbuka', D.posisi.length ? nf(D.posisi.length) + ' dari ' + D.maks : null, () => switchTab('porto'),
     D.posisi.length ? h('div', { class: 'list' }, D.posisi.map(itemPosisi))
       : h('div', { class: 'card empty', style: 'padding:22px' }, h('b', null, 'Belum ada posisi'), 'Catat pembelian dari halaman kandidat atau Porto.')));
 
@@ -519,6 +582,11 @@ function renderKandidat(el) {
 /* ---------- halaman: Portofolio ---------- */
 function renderPorto(el) {
   if (!D) return noData(el, 'Portofolio');
+  if (D.locked) {
+    el.replaceChildren(...pageHead('Portofolio'), kartuKunci('Portofolio terkunci', 'Masukkan PIN porto sekali di perangkat ini. Setelah itu app langsung terbuka seperti biasa.'));
+    el.append(section('Perintah bot', null, null, daftarPerintah()));
+    return;
+  }
   el.replaceChildren(...pageHead('Portofolio'), heroPorto());
   if (D.ringkasan.belumDinilai) el.append(h('div', { class: 'banner info' }, h('div', { class: 'ic' }, '↻'),
     h('div', null, h('b', null, 'Ada transaksi baru'), h('span', null, 'Posisi sudah tercatat; harga terbaru masuk di laporan berikutnya.'))));
@@ -526,11 +594,7 @@ function renderPorto(el) {
     D.posisi.length ? D.posisi.map(kartuPosisi)
       : h('div', { class: 'card empty' }, h('div', { class: 'em' }, '💼'), h('b', null, 'Belum ada posisi'), 'Catat pembelian, lalu kirim perintahnya ke bot Telegram.',
         h('div', { class: 'btn-row' }, h('button', { class: 'btn buy small', onclick: () => openComposer('beli') }, 'Catat beli')))));
-  const perintah = [
-    ['beli', 'Catat beli saham', '/beli'], ['setor', 'Setor dana', '/setor'], ['tarik', 'Tarik dana', '/tarik'],
-    ['modal', 'Atur modal awal', '/modal'], ['porto', 'Minta ringkasan di Telegram', '/porto'], ['bantuan', 'Daftar perintah bot', '/bantuan']];
-  el.append(section('Perintah bot', null, null, h('div', { class: 'list' }, perintah.map(([t, label, c]) =>
-    h('div', { class: 'list-item', onclick: () => openComposer(t) }, h('div', { class: 'grow' }, label), h('span', { class: 'cap', style: 'font-family:ui-monospace,monospace' }, c), chev())))));
+  el.append(section('Perintah bot', null, null, daftarPerintah()));
   if (cfg.token && !cfg.demo) {
     el.append(h('button', { class: 'btn ghost', style: 'width:100%;margin-top:10px', onclick: dispatchNow },
       sv('svg', { viewBox: '0 0 24 24', width: 18, height: 18, style: 'color:var(--gold)', svg: IC.bolt }), 'Proses perintah sekarang'));
@@ -543,6 +607,14 @@ function renderPorto(el) {
           h('div', { class: 'cap' }, [r.tgl, r.lot ? nf(r.lot) + ' lot @ ' + nf(r.harga) : ''].filter(Boolean).join(' · '))),
         h('div', { class: 'right' }, h('div', { class: 'v' }, rpK(r.nilai)), r.laba != null ? h('div', { class: 's ' + tone(r.laba) }, rpK(r.laba)) : null))))));
   }
+}
+
+function daftarPerintah() {
+  const perintah = [
+    ['beli', 'Catat beli saham', '/beli'], ['setor', 'Setor dana', '/setor'], ['tarik', 'Tarik dana', '/tarik'],
+    ['modal', 'Atur modal awal', '/modal'], ['porto', 'Minta ringkasan di Telegram', '/porto'], ['bantuan', 'Daftar perintah bot', '/bantuan']];
+  return h('div', { class: 'list' }, perintah.map(([t, label, c]) =>
+    h('div', { class: 'list-item', onclick: () => openComposer(t) }, h('div', { class: 'grow' }, label), h('span', { class: 'cap', style: 'font-family:ui-monospace,monospace' }, c), chev())));
 }
 
 /* ---------- halaman: Emas ---------- */
@@ -585,6 +657,7 @@ function renderEmas(el) {
   requestAnimationFrame(() => lineChart(box, read, e.seri || []));
 
   const punya = +e.gram > 0;
+  if (D.locked) { el.append(section('Emasku', null, null, kartuKunci('Emasmu terkunci', 'Gram & untung/rugi emasmu ikut terbuka bersama portofolio.'))); return; }
   el.append(section('Emasku', null, null, h('div', { class: 'card' },
     punya ? h('div', { class: 'kv two' },
       h('div', null, h('div', { class: 'v' }, nf(e.gram, 2).replace(/,00$/, '') + ' gr'), h('div', { class: 'k' }, 'Dipegang')),
@@ -709,9 +782,11 @@ function renderDetail() {
         h('div', null, h('div', { class: 'v up' }, nf(k.tp1)), h('div', { class: 'k' }, 'TP1 ' + dari(k.tp1))),
         h('div', null, h('div', { class: 'v up' }, nf(k.tp2)), h('div', { class: 'k' }, 'TP2 ' + dari(k.tp2))),
         h('div', null, h('div', { class: 'v' }, k.horizon || '–'), h('div', { class: 'k' }, 'Lama pegang')),
-        h('div', null, h('div', { class: 'v' }, nf(k.lot) + ' lot'), h('div', { class: 'k' }, 'Ukuran (risiko 5%)')),
-        h('div', null, h('div', { class: 'v' }, nf(k.lot_2persen) + ' lot'), h('div', { class: 'k' }, 'Versi hati-hati 2%')),
-        h('div', null, h('div', { class: 'v' }, rpK(k.risiko_rp)), h('div', { class: 'k' }, 'Risiko ke SL'))))));
+        k.lot != null ? [
+          h('div', null, h('div', { class: 'v' }, nf(k.lot) + ' lot'), h('div', { class: 'k' }, 'Ukuran (risiko 5%)')),
+          h('div', null, h('div', { class: 'v' }, nf(k.lot_2persen) + ' lot'), h('div', { class: 'k' }, 'Versi hati-hati 2%')),
+          h('div', null, h('div', { class: 'v' }, rpK(k.risiko_rp)), h('div', { class: 'k' }, 'Risiko ke SL'))]
+          : h('div', { style: 'grid-column:1/-1', class: 'cap' }, '🔒 Ukuran lot dihitung dari modalmu: buka porto dengan PIN untuk melihatnya.')))));
     body.append(section('Alasan', null, null, h('div', { class: 'card', style: 'padding:6px 16px' }, h('ul', { class: 'reasons' },
       k.alasan.map((a) => { const ok = a.startsWith('✓'), no = a.startsWith('✗');
         return h('li', null, h('span', { class: 'mk ' + (ok ? 'ok' : no ? 'no' : '') }, ok ? '✓' : no ? '✗' : '•'), h('span', null, a.replace(/^[✓✗]\s*/, ''))); })))));
@@ -969,10 +1044,10 @@ function openComposer(type, preset = {}) {
         if (v.tp != null && v.tp > v.harga) row('Potensi ke target', rp((v.tp - v.harga) * v.lot * LEMBAR), 'up');
         if (v.sl == null && v.tp != null) warns.push('Target tanpa SL: perintah memakai SL 0 (tidak aktif).');
       }
-      if (D && !pos && D.posisi.length >= D.maks) warns.push('Sudah ' + D.posisi.length + ' posisi terbuka (maks ' + D.maks + ').');
+      if (D && !D.locked && !pos && D.posisi.length >= D.maks) warns.push('Sudah ' + D.posisi.length + ' posisi terbuka (maks ' + D.maks + ').');
     } else if (type === 'jual') {
       cmd = ['/jual', v.kode, v.lot != null ? Math.round(v.lot) : '', v.harga != null ? angkaCmd(v.harga) : ''].join(' ');
-      if (v.kode && D && !pos) errs.push(v.kode + ' tidak ada di portofolio.');
+      if (v.kode && D && !D.locked && !pos) errs.push(v.kode + ' tidak ada di portofolio.');
       if (pos && v.lot > pos.lot) errs.push('Kamu hanya pegang ' + pos.lot + ' lot ' + pos.kode + '.');
       if (v.lot && v.harga) {
         const hasil = v.lot * LEMBAR * v.harga * (1 - FEE_JUAL);
@@ -981,7 +1056,7 @@ function openComposer(type, preset = {}) {
       }
     } else if (type === 'sl' || type === 'tp') {
       cmd = '/' + type + ' ' + v.kode + ' ' + (v.harga != null ? angkaCmd(v.harga) : '');
-      if (v.kode && D && !pos) errs.push(v.kode + ' tidak ada di portofolio.');
+      if (v.kode && D && !D.locked && !pos) errs.push(v.kode + ' tidak ada di portofolio.');
       if (pos && v.harga != null) {
         const ch = (v.harga / pos.avg - 1) * 100;
         row(type === 'sl' ? 'Dari harga rata-rata' : 'Dari harga rata-rata', pct(ch, 1), tone(ch));
@@ -992,12 +1067,12 @@ function openComposer(type, preset = {}) {
     } else if (['setor', 'tarik', 'modal'].includes(type)) {
       cmd = '/' + type + ' ' + (v.jumlah != null ? angkaCmd(Math.round(v.jumlah)) : '');
       if (v.jumlah) row('Jumlah', rp(v.jumlah));
-      if (type === 'modal' && D && D.posisi.length) errs.push('Masih ada posisi terbuka. Pakai setor atau tarik.');
+      if (type === 'modal' && D && !D.locked && D.posisi.length) errs.push('Masih ada posisi terbuka. Pakai setor atau tarik.');
       if (type === 'tarik' && v.jumlah && r.kas != null && v.jumlah > r.kas) warns.push('Lebih besar dari kas (' + rp(r.kas) + ').');
     } else if (type === 'beliemas' || type === 'jualemas') {
       cmd = '/' + type + ' ' + (v.gram != null ? angkaCmd(v.gram) : '') + ' ' + (v.harga != null ? angkaCmd(v.harga) : '');
       if (v.gram && v.harga) row(type === 'beliemas' ? 'Total bayar' : 'Total diterima', rp(v.gram * v.harga));
-      if (type === 'jualemas' && D && D.emas && v.gram > (D.emas.gram || 0)) errs.push('Emas tercatat hanya ' + nf(D.emas.gram, 2) + ' gr.');
+      if (type === 'jualemas' && D && !D.locked && D.emas && v.gram > (D.emas.gram || 0)) errs.push('Emas tercatat hanya ' + nf(D.emas.gram, 2) + ' gr.');
     } else {
       cmd = '/' + type;
     }
@@ -1057,11 +1132,48 @@ async function dispatchNow() {
   } catch (e) { toast('Tidak bisa terhubung ke GitHub.', 3000); }
 }
 
+/* ---------- buka porto dengan PIN ---------- */
+function openUnlock() {
+  if (!S.feed || !S.feed.porto) { toast('Data porto belum tersedia di feed.'); return; }
+  const { el, inp } = field('PIN', { type: 'password', autocomplete: 'current-password', autocapitalize: 'off', placeholder: 'PIN porto', name: 'pin' });
+  inp.style.textAlign = 'left';
+  const status = h('div', { class: 'group-note' });
+  const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Buka portofolio');
+  const form = h('form', { onsubmit: async (ev) => {
+    ev.preventDefault();
+    const pin = inp.value;
+    if (!pin) { status.textContent = 'Isi PIN dulu.'; return; }
+    btn.disabled = true; status.textContent = 'Membuka…';
+    try {
+      const raw = await turunkanKunci(pin, S.feed.porto);
+      const d = await dekripsi(S.feed.porto, raw);
+      store.set(KEY.kunci, { salt: S.feed.porto.salt, k: b64e(raw) });
+      S.raw = { latest: d.latest || {}, berita: d.berita, catatan: d.catatan || '', portfolio: d.portfolio };
+      S.locked = false;
+      derive(); renderAll(); closeSheet();
+      toast('Portofolio terbuka di perangkat ini');
+    } catch (e) {
+      status.textContent = '✗ PIN salah.'; btn.disabled = false; inp.select();
+    }
+  } }, h('div', { class: 'form-group' }, el), h('div', { class: 'btn-row' }, btn), status);
+  openSheet('Buka portofolio', [
+    h('p', { class: 'group-note', style: 'margin-top:4px' }, 'Masukkan PIN yang kamu simpan di bot (secret PORTO_PIN). Cukup sekali di perangkat ini.'),
+    form,
+    h('p', { class: 'group-note' }, 'PIN tidak dikirim ke mana pun: portofolio dibuka langsung di perangkat ini.')]);
+  setTimeout(() => inp.focus(), 350);
+}
+
+async function kunciLagi() {
+  store.del(KEY.kunci);
+  if (S.feed) { await pakaiFeed(S.feed); derive(); renderAll(); }
+  toast('Portofolio dikunci lagi di perangkat ini');
+}
+
 /* ---------- pengaturan ---------- */
 function openSettings() {
   const fRepo = field('Repo', { type: 'text', value: cfg.repo, autocapitalize: 'off', placeholder: 'pemilik/repo' });
   const fBranch = field('Branch', { type: 'text', value: cfg.branch, autocapitalize: 'off', placeholder: 'main' });
-  const fToken = field('Token', { type: 'password', value: cfg.token, autocapitalize: 'off', placeholder: 'github_pat_…' });
+  const fToken = field('Token', { type: 'password', value: cfg.token, autocapitalize: 'off', placeholder: 'kosongkan (tidak perlu)' });
   const fBot = field('Bot', { type: 'text', value: cfg.bot, autocapitalize: 'off', placeholder: 'nama_bot (tanpa @)' });
   const demo = h('input', { type: 'checkbox' }); demo.checked = !!cfg.demo;
   const tema = h('div', { class: 'seg' }, [['light', 'Terang'], ['dark', 'Gelap'], ['auto', 'Ikut iPhone']].map(([k, t]) =>
@@ -1077,38 +1189,42 @@ function openSettings() {
     store.set(KEY.cfg, cfg);
     return before !== JSON.stringify([cfg.repo, cfg.branch, cfg.token, cfg.demo]);
   };
-  const tes = h('button', { class: 'btn primary small', onclick: async () => {
+  const tes = h('button', { class: 'btn ghost small', onclick: async () => {
     simpan();
-    if (!cfg.token) { status.textContent = 'Isi token dulu.'; return; }
+    if (!cfg.token) { status.textContent = 'Token kosong: app memakai feed (tanpa token).'; load(); return; }
     status.textContent = 'Menghubungi GitHub…';
-    try { const t = await gh('data/latest.json'); status.textContent = t ? '✓ Terhubung. Data berhasil dibaca.' : '✗ File data/latest.json tidak ditemukan. Cek repo, branch, dan akses token.'; if (t) load(); }
+    try { const t = await gh('data/latest.json'); status.textContent = t ? '✓ Terhubung langsung ke repo.' : '✗ File data/latest.json tidak ditemukan. Cek repo, branch, dan akses token.'; if (t) load(); }
     catch (e) { status.textContent = '✗ ' + e.message; }
-  } }, 'Simpan & tes koneksi');
+  } }, 'Simpan & tes token');
+
+  const terbuka = !S.locked && (S.src === 'feed' || S.src === 'cache') && S.portoAda;
+  const portoGroup = S.src === 'live' ? h('div', { class: 'group-note' }, 'Terbuka lewat token GitHub (Lanjutan).')
+    : !S.portoAda ? h('div', { class: 'group-note' }, S.src === 'demo' ? 'Tidak tersedia di mode demo.' : 'PIN porto belum diatur di bot (secret PORTO_PIN), jadi hanya rekomendasi yang tampil.')
+      : h('div', { class: 'list' }, terbuka
+        ? h('div', { class: 'list-item', onclick: () => { closeSheet(); kunciLagi(); } }, h('div', { class: 'grow' }, '🔓 Terbuka di perangkat ini'), h('span', { class: 'cap' }, 'Kunci lagi'), chev())
+        : h('div', { class: 'list-item', onclick: () => { closeSheet(); setTimeout(openUnlock, 350); } }, h('div', { class: 'grow' }, '🔒 Terkunci'), h('span', { class: 'cap', style: 'color:var(--gold)' }, 'Buka dengan PIN'), chev()));
 
   openSheet('Pengaturan', [
-    h('div', { class: 'group-cap' }, 'Sumber data · GitHub'),
-    h('div', { class: 'form-group' }, fRepo.el, fBranch.el, fToken.el),
-    h('div', { class: 'btn-row', style: 'margin-top:4px' }, tes), status,
-    h('div', { class: 'group-note' }, 'Cara membuat token (sekali saja):', h('ol', null,
-      h('li', null, 'Buka ', h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener noreferrer' }, 'github.com → Fine-grained token'), '.'),
-      h('li', null, 'Repository access: ', h('b', null, 'Only select repositories'), ' → swing-trade.'),
-      h('li', null, 'Permissions → Contents: ', h('b', null, 'Read-only'), '. Opsional, Actions: ', h('b', null, 'Read and write'), ' untuk tombol Proses sekarang.'),
-      h('li', null, 'Generate, salin, tempel di atas.')),
-      'Token hanya disimpan di iPhone ini, tidak dikirim ke mana pun selain GitHub.'),
+    h('div', { class: 'group-cap' }, 'Portofolio'),
+    portoGroup,
+    h('div', { class: 'group-note' }, 'Rekomendasi, emas & berita terbuka di perangkat mana pun tanpa login. Portofolio dibuka dengan PIN, sekali per perangkat.'),
     h('div', { class: 'group-cap' }, 'Telegram'),
     h('div', { class: 'form-group' }, fBot.el),
     h('div', { class: 'group-note' }, 'Username bot dari BotFather. Dipakai tombol "Salin & buka Telegram" untuk langsung membuka chat bot.'),
     h('div', { class: 'group-cap' }, 'Tampilan'),
     h('div', { class: 'form-group', style: 'padding:8px' }, tema),
-    h('div', { class: 'form-group' }, h('label', { class: 'field' }, h('label', { style: 'width:auto' }, 'Mode demo'), h('span', { class: 'toggle' }, demo, h('span')))),
-    h('div', { class: 'group-note' }, 'Demo memakai angka contoh. Otomatis aktif selama token belum diisi.'),
+    h('details', { class: 'lanjutan' }, h('summary', { class: 'group-cap', style: 'cursor:pointer' }, 'Lanjutan (opsional) ›'),
+      h('div', { class: 'group-note' }, 'Tidak perlu untuk memakai app. Token GitHub hanya untuk tombol "Proses perintah sekarang" dan membaca repo langsung tanpa menunggu feed.'),
+      h('div', { class: 'form-group' }, fRepo.el, fBranch.el, fToken.el),
+      h('div', { class: 'btn-row', style: 'margin-top:4px' }, tes), status,
+      h('div', { class: 'form-group' }, h('label', { class: 'field' }, h('label', { style: 'width:auto' }, 'Mode demo'), h('span', { class: 'toggle' }, demo, h('span'))))),
     h('div', { class: 'group-cap' }, 'Lainnya'),
     h('div', { class: 'list' },
-      h('div', { class: 'list-item', onclick: () => { store.del(KEY.cache); toast('Data tersimpan dihapus'); } }, h('div', { class: 'grow' }, 'Hapus data tersimpan')),
+      h('div', { class: 'list-item', onclick: () => { store.del(KEY.cache); store.del(KEY.feed); toast('Data tersimpan dihapus'); } }, h('div', { class: 'grow' }, 'Hapus data tersimpan')),
       h('div', { class: 'list-item', style: 'color:var(--down)', onclick: () => {
-        store.del(KEY.cache); store.del(KEY.cfg); cfg = Object.assign({}, DEF_CFG); applyTheme(); S.raw = null; closeSheet(); load(); toast('Token & data dihapus dari perangkat'); } },
-      h('div', { class: 'grow' }, 'Keluar: hapus token & data'))),
-    h('p', { class: 'foot-note' }, 'Swing IDX v' + VERSION + ' · data dari ' + cfg.repo),
+        [KEY.cache, KEY.cfg, KEY.feed, KEY.kunci].forEach((k) => store.del(k)); cfg = Object.assign({}, DEF_CFG); applyTheme(); S.raw = null; closeSheet(); load(); toast('Kunci porto, token & data dihapus dari perangkat'); } },
+      h('div', { class: 'grow' }, 'Keluar: hapus kunci porto & data'))),
+    h('p', { class: 'foot-note' }, 'Swing IDX v' + VERSION),
   ], () => { if (simpan()) { S.raw = null; load(); } });
 }
 
@@ -1163,10 +1279,15 @@ function init() {
   setupGestures();
 
   // tampilkan cache dulu supaya app langsung terisi, lalu ambil data baru
-  const c = store.get(KEY.cache);
-  if (cfg.token && !cfg.demo && c && c.repo === cfg.repo && c.raw) { S.raw = c.raw; S.src = 'cache'; S.fetchedAt = c.fetchedAt; derive(); }
-  renderAll();
-  load();
+  const mulai = async () => {
+    const c = store.get(KEY.cache), f = store.get(KEY.feed);
+    if (!cfg.demo && cfg.token && c && c.repo === cfg.repo && c.raw) { S.raw = c.raw; S.src = 'cache'; S.fetchedAt = c.fetchedAt; S.locked = false; S.portoAda = true; }
+    else if (!cfg.demo && !cfg.token && f && f.feed) { try { await pakaiFeed(f.feed); S.src = 'cache'; S.fetchedAt = f.fetchedAt; } catch (e) { S.raw = null; } }
+    derive();
+    renderAll();
+    load();
+  };
+  mulai();
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && (!S.fetchedAt || Date.now() - new Date(S.fetchedAt) > 5 * 60e3)) load();
