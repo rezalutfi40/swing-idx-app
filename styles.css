@@ -450,9 +450,10 @@ details.lanjutan[open] > summary { color: var(--fg); }
 @media (prefers-color-scheme: light) { :root[data-theme="auto"] .bcard.hero.teal { background: linear-gradient(155deg, #e4f3ef 0%, var(--card) 60%); } }
 .teal-t { color: var(--teal); }
 .chip.teal { background: var(--teal-soft); color: var(--teal); }
-.chip.teal-solid { background: var(--teal); color: #fff; font-size: 11px; padding: 2px 7px; }
-:root:not([data-theme="light"]) .chip.teal-solid { color: #06201c; }
-.btn.teal { background: var(--teal); color: #fff; width: 100%; margin-top: 14px; }
+.chip.teal-solid { background: var(--teal); color: #06201c; font-size: 11px; padding: 2px 7px; }
+.btn.teal { background: var(--teal); color: #06201c; width: 100%; margin-top: 14px; }
+:root[data-theme="light"] .chip.teal-solid, :root[data-theme="light"] .btn.teal { color: #fff; }
+@media (prefers-color-scheme: light) { :root[data-theme="auto"] .chip.teal-solid, :root[data-theme="auto"] .btn.teal { color: #fff; } }
 .deps { display: grid; gap: 6px; margin-bottom: 14px; }
 .deps button { height: 40px; border-radius: 12px; background: var(--card); color: var(--fg-2); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .deps button.on { background: var(--fg); color: var(--bg); }
