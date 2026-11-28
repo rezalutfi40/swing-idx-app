@@ -5,7 +5,7 @@
  * Transaksi tetap dicatat lewat bot Telegram: app menyusun perintahnya, lalu membuka Telegram. */
 'use strict';
 
-const VERSION = '1.3.0';
+const VERSION = '1.3.1';
 const FEE_BELI = 0.0015, FEE_JUAL = 0.0025, LEMBAR = 100, PERINGATAN_DEKAT_SL = 0.02, TIME_STOP_HARI = 35;
 const DEF_CFG = { repo: 'rezalutfi40/swing-trade', branch: 'main', token: '', bot: '', theme: 'light', demo: false };
 const KEY = { cfg: 'swingidx.cfg', cache: 'swingidx.cache', feed: 'swingidx.feed', kunci: 'swingidx.kunci', simpan: 'swingidx.promoSimpan' };
@@ -762,7 +762,12 @@ function renderBeranda(el) {
     h('h1', { class: 'beranda-title' }, 'Mau buka apa', h('br'), 'hari ini?'),
     h('p', { class: 'page-sub', style: 'font-size:14px;margin-bottom:22px' }, tgl),
     kartu('investasi', 'gold', 'Investasi', 'Swing trade saham IDX, emas Antam, berita pasar'),
-    kartu('promo', 'blue', 'Promo', 'Promo F&B hari ini dari bank, e-wallet & brand'));
+    kartu('promo', 'blue', 'Promo', 'Promo F&B hari ini dari bank, e-wallet & brand'),
+    h('div', { class: 'group-cap', style: 'margin:28px 4px 8px' }, 'Tampilan'),
+    h('div', { class: 'seg', role: 'group', 'aria-label': 'Tema tampilan' }, [['light', 'Terang'], ['dark', 'Gelap'], ['auto', 'Ikut iPhone']].map(([k, t]) =>
+      h('button', { class: (cfg.theme || 'light') === k ? 'on' : '', 'aria-pressed': String((cfg.theme || 'light') === k),
+        onclick: () => { cfg.theme = k; applyTheme(); renderBeranda(el); } }, t))),
+    ...(cfg.theme === 'auto' ? [h('p', { class: 'cap', style: 'margin:8px 4px 0' }, 'Ikut iPhone: app ikut gelap saat iPhone memakai mode gelap (misalnya otomatis malam hari).')] : []));
 }
 
 /* ---------- Promo F&B (data/promo.json ditulis jadwal Claude, disaring publish_feed.py) ---------- */
@@ -788,6 +793,7 @@ function derivePromo() {
   const str = (v) => (v == null ? '' : String(v).trim());
   const list = src.promo.map((p, i) => ({
     id: str(p.id) || 'p' + i, merchant: str(p.merchant), domain: str(p.domain).replace(/[^a-z0-9.-]/gi, ''), logo: httpsOk(p.logo),
+    instagram: str(p.instagram).replace(/^@/, '').replace(/[^a-z0-9._]/gi, ''),
     judul: str(p.judul), ringkasan: str(p.ringkasan), nilai: str(p.nilai), awalan: str(p.nilai_awalan), satuan: str(p.nilai_satuan),
     bobot: num(p.bobot) || 0, kategori: (p.kategori || []).map((k) => str(k).toLowerCase()), metode: str(p.metode), metodeJenis: str(p.metode_jenis).toLowerCase(),
     layanan: str(p.layanan), minTrx: num(p.min_transaksi), maksDiskon: num(p.maks_diskon), hari: Array.isArray(p.hari) && p.hari.length ? p.hari.map((x) => str(x).toLowerCase().slice(0, 3)) : null,
@@ -809,16 +815,20 @@ function toggleSimpan(p) {
   renderAll();
 }
 
+/** Logo merchant: coba beberapa sumber berurutan (logo dari feed, logo situs, profil Instagram, favicon), inisial bila semua gagal. */
 function logoPromo(p, besar) {
-  const ini = p.merchant.split(/[\s·&.-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const ini = p.merchant.split(/[\s·&.'-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   const box = h('div', { class: 'plogo' + (besar ? ' big' : ''), role: 'img', 'aria-label': 'Logo ' + p.merchant }, ini);
-  const src = p.logo || (p.domain ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(p.domain) + '&sz=128' : '');
-  if (src) {
-    const img = h('img', { src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
-    img.addEventListener('error', () => img.remove());
-    img.addEventListener('load', () => { if (img.naturalWidth < 24) img.remove(); }); // ikon bawaan / terlalu kecil: pakai inisial
-    box.append(img);
-  }
+  const src = [p.logo,
+    p.domain && 'https://unavatar.io/' + encodeURIComponent(p.domain) + '?fallback=false',
+    p.instagram && 'https://unavatar.io/instagram/' + encodeURIComponent(p.instagram) + '?fallback=false',
+    p.domain && 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(p.domain) + '&sz=128'].filter(Boolean);
+  let i = 0;
+  const img = h('img', { alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
+  const lanjut = () => { if (i < src.length) img.src = src[i++]; else img.remove(); };
+  img.addEventListener('error', lanjut);
+  img.addEventListener('load', () => { if (img.naturalWidth < 24) lanjut(); else box.classList.add('has-img'); }); // ikon bawaan kecil: coba sumber berikutnya
+  if (src.length) { box.append(img); lanjut(); }
   return box;
 }
 
