@@ -5,7 +5,7 @@
  * Transaksi tetap dicatat lewat bot Telegram: app menyusun perintahnya, lalu membuka Telegram. */
 'use strict';
 
-const VERSION = '1.3.2';
+const VERSION = '1.4.0';
 const FEE_BELI = 0.0015, FEE_JUAL = 0.0025, LEMBAR = 100, PERINGATAN_DEKAT_SL = 0.02, TIME_STOP_HARI = 35;
 const DEF_CFG = { repo: 'rezalutfi40/swing-trade', branch: 'main', token: '', bot: '', theme: 'light', demo: false };
 const KEY = { cfg: 'swingidx.cfg', cache: 'swingidx.cache', feed: 'swingidx.feed', kunci: 'swingidx.kunci', simpan: 'swingidx.promoSimpan' };
@@ -18,7 +18,7 @@ const store = {
 };
 let cfg = Object.assign({}, DEF_CFG, store.get(KEY.cfg, {}));
 if (!cfg.temaV2) { cfg.theme = 'light'; cfg.temaV2 = true; } // v1.1: tema terang jadi bawaan
-const S = { raw: null, promo: null, src: 'none', fetchedAt: null, error: null, loading: false, tab: 'beranda', space: 'beranda', tabInv: 'home', tabPromo: 'promo',
+const S = { raw: null, promo: null, commute: null, kantorDep: null, ruteOpsi: null, tabKantor: 'kantor', src: 'none', fetchedAt: null, error: null, loading: false, tab: 'beranda', space: 'beranda', tabInv: 'home', tabPromo: 'promo',
   promoFilter: 'semua', promoHari: null, promoDetail: null, feed: null, locked: false, portoAda: false, feedHilang: false,
   newsFilter: 'semua', newsView: 'alert', sortK: 'skor', tf: 'mingguan', detail: null };
 let D = null; // data turunan
@@ -161,12 +161,14 @@ async function pakaiFeed(feed) {
     try {
       const d = await dekripsi(feed.porto, b64d(k.k));
       S.raw = { latest: d.latest || {}, berita: d.berita, catatan: d.catatan || '', portfolio: d.portfolio };
+      S.commute = d.commute || null;
       S.locked = false;
       return;
     } catch (e) { store.del(KEY.kunci); } // PIN diganti di bot: minta PIN lagi
   }
   const p = feed.publik || {};
   S.raw = { latest: p.latest || {}, berita: p.berita, catatan: p.catatan || '', portfolio: null };
+  S.commute = null;
   S.locked = true;
 }
 
@@ -179,19 +181,21 @@ async function load(manual) {
     if (cfg.demo) {
       await pakaiDemo();
     } else if (cfg.token) {
-      const [lt, br, ct, pf, pr] = await Promise.all([
+      const [lt, br, ct, pf, pr, cm] = await Promise.all([
         gh('data/latest.json'),
         gh('data/berita.json').catch(() => null),
         gh('data/catatan_ai.md').catch(() => null),
         gh('data/portfolio.json').catch(() => null),
         gh('data/promo.json').catch(() => null),
+        gh('data/commute.json').catch(() => null),
       ]);
       if (lt == null) throw new Error('data/latest.json tidak ditemukan. Cek nama repo, branch, dan akses token ke repo itu.');
       const parse = (t) => { try { return t ? JSON.parse(t) : null; } catch (e) { return null; } };
       S.raw = { latest: JSON.parse(lt), berita: parse(br), catatan: ct || '', portfolio: parse(pf) };
       S.promo = parse(pr);
+      S.commute = parse(cm);
       S.src = 'live'; S.locked = false; S.portoAda = true;
-      store.set(KEY.cache, { raw: S.raw, promo: S.promo, fetchedAt: new Date().toISOString(), repo: cfg.repo });
+      store.set(KEY.cache, { raw: S.raw, promo: S.promo, commute: S.commute, fetchedAt: new Date().toISOString(), repo: cfg.repo });
     } else {
       let r;
       try { r = await fetch('feed.json?t=' + Date.now(), { cache: 'no-store' }); } catch (e) { throw new Error('Tidak ada koneksi internet.'); }
@@ -212,7 +216,7 @@ async function load(manual) {
     if (!S.raw || S.src === 'demo') {
       if (cfg.token) {
         const c = store.get(KEY.cache);
-        if (c && c.repo === cfg.repo && c.raw) { S.raw = c.raw; S.promo = c.promo || null; S.src = 'cache'; S.fetchedAt = c.fetchedAt; S.locked = false; }
+        if (c && c.repo === cfg.repo && c.raw) { S.raw = c.raw; S.promo = c.promo || null; S.commute = c.commute || null; S.src = 'cache'; S.fetchedAt = c.fetchedAt; S.locked = false; }
       } else {
         const c = store.get(KEY.feed);
         if (c && c.feed) { await pakaiFeed(c.feed); S.src = 'cache'; S.fetchedAt = c.fetchedAt; }
@@ -236,6 +240,7 @@ async function pakaiDemo() {
   const hi = hariIniJkt();
   S.promo = d.promo ? Object.assign({}, d.promo, { diperbarui: null, promo: (d.promo.promo || []).map((p) => Object.assign({}, p,
     { mulai: p.mulai_hari != null ? tambahHari(hi, p.mulai_hari) : p.mulai, sampai: p.sampai_hari != null ? tambahHari(hi, p.sampai_hari) : p.sampai })) }) : null;
+  S.commute = d.commute ? Object.assign({}, d.commute, { tanggal: hi, diperbarui: null }) : null;
   S.src = 'demo'; S.locked = false; S.portoAda = false;
 }
 
@@ -333,8 +338,9 @@ function derive() {
 
 /* ---------- kerangka & navigasi ---------- */
 const PAGES = { beranda: renderBeranda, home: renderHome, kandidat: renderKandidat, porto: renderPorto, emas: renderEmas, berita: renderBerita,
-  promo: renderPromo, minggu: renderMinggu, simpan: renderSimpan };
+  promo: renderPromo, minggu: renderMinggu, simpan: renderSimpan, kantor: renderKantor, rute: renderRute };
 const TAB_PROMO = ['promo', 'minggu', 'simpan'];
+const TAB_KANTOR = ['kantor', 'rute'];
 
 function renderAll() {
   for (const [id, fn] of Object.entries(PAGES)) {
@@ -356,18 +362,18 @@ function renderAll() {
 function switchTab(tab) {
   if (S.tab === tab) { const el = $('#page-' + tab); el.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   S.tab = tab;
-  if (TAB_PROMO.includes(tab)) S.tabPromo = tab; else if (tab !== 'beranda') S.tabInv = tab;
+  if (TAB_PROMO.includes(tab)) S.tabPromo = tab; else if (TAB_KANTOR.includes(tab)) S.tabKantor = tab; else if (tab !== 'beranda') S.tabInv = tab;
   document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === 'page-' + tab));
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tab));
   onScroll();
 }
 
-/** Ruang app: beranda (pilihan), investasi (swing trade, emas, berita) atau promo (promo F&B). */
+/** Ruang app: beranda (pilihan), investasi (swing trade, emas, berita), promo (promo F&B) atau kantor (Go to Office). */
 function switchSpace(sp) {
   S.space = sp;
   $('#app').dataset.space = sp;
   document.querySelectorAll('#space-seg button').forEach((b) => b.classList.toggle('on', b.dataset.space === sp));
-  const tab = sp === 'promo' ? S.tabPromo : sp === 'investasi' ? S.tabInv : 'beranda';
+  const tab = sp === 'promo' ? S.tabPromo : sp === 'investasi' ? S.tabInv : sp === 'kantor' ? S.tabKantor : 'beranda';
   if (S.tab === tab) onScroll(); else switchTab(tab);
 }
 
@@ -752,7 +758,11 @@ const ikon = (path, attrs) => sv('svg', Object.assign({ viewBox: '0 0 24 24', fi
 
 function renderBeranda(el) {
   const tgl = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
-  const kartu = (sp, kelas, judul, desk) => h('button', { type: 'button', class: 'bcard' + (sp === 'investasi' ? ' hero' : ''), onclick: () => switchSpace(sp) },
+  // pagi hari kerja (sebelum 10.00 WIB): Go to Office paling atas
+  const jkt = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+  const pagiKerja = jkt.getDay() >= 1 && jkt.getDay() <= 5 && jkt.getHours() < 10;
+  const pertama = pagiKerja ? 'kantor' : 'investasi';
+  const kartu = (sp, kelas, judul, desk) => h('button', { type: 'button', class: 'bcard' + (sp === pertama ? ' hero' + (sp === 'kantor' ? ' teal' : '') : ''), onclick: () => switchSpace(sp) },
     h('div', { class: 'bic ' + kelas }, ikon(IC_SP[sp])),
     h('div', { class: 'grow', style: 'flex:1;min-width:0' }, h('div', { class: 'bt' }, judul), h('div', { class: 'bd' }, desk)),
     chev());
@@ -761,8 +771,10 @@ function renderBeranda(el) {
       h('button', { class: 'icon-btn', 'aria-label': 'Pengaturan', onclick: () => openSettings() }, ikon(IC_SP.setel))),
     h('h1', { class: 'beranda-title' }, 'Mau buka apa', h('br'), 'hari ini?'),
     h('p', { class: 'page-sub', style: 'font-size:14px;margin-bottom:22px' }, tgl),
+    ...(pagiKerja ? [kartu('kantor', 'teal', 'Go to Office', infoKantor())] : []),
     kartu('investasi', 'gold', 'Investasi', 'Swing trade saham IDX, emas Antam, berita pasar'),
     kartu('promo', 'blue', 'Promo', 'Promo F&B hari ini dari bank, e-wallet & brand'),
+    ...(pagiKerja ? [] : [kartu('kantor', 'teal', 'Go to Office', infoKantor())]),
     h('div', { class: 'group-cap', style: 'margin:28px 4px 8px' }, 'Tampilan'),
     h('div', { class: 'seg', role: 'group', 'aria-label': 'Tema tampilan' }, [['light', 'Terang'], ['dark', 'Gelap'], ['auto', 'Ikut iPhone']].map(([k, t]) =>
       h('button', { class: (cfg.theme || 'light') === k ? 'on' : '', 'aria-pressed': String((cfg.theme || 'light') === k),
@@ -926,6 +938,230 @@ function renderSimpan(el) {
   el.append(...s.map((p) => kartuPromo(p, hi)));
   if (s.some((p) => p.sampai < hi)) el.append(h('div', { class: 'btn-row' }, h('button', { class: 'btn ghost small', onclick: () => {
     store.set(KEY.simpan, promoTersimpan().filter((p) => p.sampai >= hariIniJkt())); renderAll(); toast('Promo yang sudah berakhir dihapus'); } }, 'Hapus yang sudah berakhir')));
+}
+
+/* ---------- Go to Office (data/commute.json dari bot; ikut bagian porto yang dikunci PIN karena memakai lokasi rumah) ---------- */
+IC_SP.kantor = '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/>';
+const IC_KANTOR = {
+  lalin: '<path d="M5 17h14M7 17l1.5-6h7L17 17"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/><path d="M9.5 11 11 6h2l1.5 5"/>',
+  berita: '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/>',
+  cerah: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  berawan: '<path d="M7 18a4 4 0 1 1 .8-7.9A5 5 0 0 1 17.5 12 3 3 0 0 1 17 18H7z"/>',
+  hujan: '<path d="M7 15a4 4 0 1 1 .8-7.9A5 5 0 0 1 17.5 9 3.5 3.5 0 0 1 17 16H7"/><path d="M9 19l-1 2M13 19l-1 2M17 19l-1 2"/>',
+  payung: '<path d="M12 3v1M5 12a7 7 0 0 1 14 0H5z"/><path d="M12 12v6a2 2 0 0 0 4 0"/>',
+};
+const RISIKO = { aman: ['Aman', 'teal'], mepet: ['Mepet', 'warn'], berisiko: ['Berisiko telat', 'down'] };
+const STATUS_RUAS = { lancar: ['Lancar', 'teal'], ramai: ['Ramai', ''], padat: ['Padat', 'warn'], macet: ['Macet', 'down'] };
+const DAMPAK = { tinggi: ['Dampak tinggi', 'down'], sedang: ['Dampak sedang', 'warn'], rendah: ['Info', ''] };
+const RUAS_NAMA = { jagorawi: 'Tol Jagorawi', jorr: 'Tol JORR', raya_bogor: 'Jl Raya Bogor', ciledug: 'Ciledug Raya', lrt: 'LRT Jabodebek', gatsu: 'Gatot Subroto', tj13b: 'TJ koridor 13' };
+const jm = (s) => String(s || '–').replace(':', '.');
+const keMenit = (s) => { const [a, b] = String(s || '0:0').split(':'); return +a * 60 + +b; };
+const keJam = (m) => { m = Math.round(m) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const durasi = (m) => (m >= 60 ? Math.floor(m / 60) + ' j ' : '') + (m % 60) + ' m';
+const chipDari = (pasangan, cadangan) => { const [t, c] = pasangan || [cadangan, '']; return h('span', { class: 'chip ' + c }, t); };
+const pJam = (o, jam) => o.per_jam.find((p) => p.jam === jam) || o.per_jam[0];
+const namaPendek = (o) => (o.jenis === 'transum' ? 'Transum' : o.nama.replace(/^Mobil · /, ''));
+
+function infoKantor() {
+  const c = S.commute;
+  if (c && c.tanggal === hariIniJkt() && c.status === 'ok') {
+    const r = c.rekomendasi;
+    return ['Hari ini: ', h('b', { class: 'teal-t' }, r.nama), r.paling_lambat ? ', berangkat paling lambat ' + jm(r.paling_lambat) : ', berangkat secepatnya'];
+  }
+  if (c && c.tanggal === hariIniJkt() && c.status === 'libur') return 'Hari ini libur. Rekomendasi muncul lagi pagi hari kerja.';
+  if (S.locked && S.portoAda) return 'Rekomendasi berangkat kerja, dibuka dengan PIN';
+  return 'Rekomendasi berangkat kerja: transum atau mobil';
+}
+
+function kantorHead(title) {
+  const sub = h('div', { class: 'page-sub' });
+  const c = S.commute;
+  sub.append(h('span', null, new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'short' }).format(new Date())));
+  if (c && c.diperbarui) sub.append(h('span', null, '· diperbarui ' + fmtWaktu(c.diperbarui, { day: undefined, month: undefined })));
+  if (c && c.masuk) sub.append(h('span', null, '· masuk ' + jm(c.masuk)));
+  if (S.src === 'demo') sub.append(h('span', { class: 'pill-demo' }, 'DEMO'));
+  if (S.src === 'cache') sub.append(h('span', { class: 'pill-stale' }, 'Offline'));
+  return [h('h1', { class: 'large-title' }, title), sub];
+}
+
+function kantorKosong(el) {
+  const c = S.commute;
+  if (!c && S.loading && !S.raw) { el.append(...skeleton()); return true; }
+  if (!c && S.locked && S.portoAda) {
+    el.append(kartuKunci('Go to Office terkunci', 'Rekomendasi ini memakai lokasi rumahmu, jadi ikut dikunci PIN seperti portofolio. Cukup sekali di perangkat ini.'));
+    return true;
+  }
+  if (!c) {
+    el.append(h('div', { class: 'card empty' }, h('div', { class: 'em' }, '🏢'), h('b', null, 'Belum ada rekomendasi'),
+      'Bot menghitung rekomendasi setiap pagi hari kerja (±04.40–06.10 WIB). Muncul di sini setelah feed berikutnya.'));
+    return true;
+  }
+  if (c.status === 'libur' && c.tanggal === hariIniJkt()) {
+    el.append(h('div', { class: 'card empty' }, h('div', { class: 'em' }, '🌤️'), h('b', null, 'Hari ini libur'), c.pesan || ''));
+    return true;
+  }
+  if (c.status !== 'ok') {
+    el.append(h('div', { class: 'card empty' }, h('b', null, c.status === 'libur' ? 'Belum ada rekomendasi hari ini' : 'Rekomendasi belum bisa dihitung'),
+      c.status === 'libur' ? 'Bot menghitung rekomendasi setiap pagi hari kerja mulai ±04.40 WIB.' : (c.pesan || '')));
+    return true;
+  }
+  if (c.tanggal !== hariIniJkt()) {
+    el.append(h('div', { class: 'banner err' }, h('div', { class: 'ic' }, '!'),
+      h('div', null, h('b', null, 'Ini rekomendasi ' + fmtTgl(c.tanggal, { weekday: 'long', year: undefined })),
+        h('span', null, 'Rekomendasi hari ini dihitung bot setiap pagi hari kerja mulai ±04.40 WIB.'))));
+  }
+  return false;
+}
+
+function kartuKejadian(k, c) {
+  const kena = (k.kena || []).map((id) => namaPendek(c.opsi.find((o) => o.id === id) || { nama: id })).join(', ');
+  return h('div', { class: 'card news ' + (k.serius ? 'neg' : '') },
+    h('div', { class: 'news-meta' }, h('span', { class: 'chip ' + (k.serius ? 'down' : 'warn') }, k.jenis), kena ? h('span', { class: 'chip' }, kena) : null),
+    h('div', { class: 'news-title' }, k.lokasi || k.jalan || 'Di rute'),
+    k.desk && k.desk.toLowerCase() !== k.jenis.toLowerCase() ? h('p', null, k.desk) : null,
+    h('div', { class: 'foot' }, h('span', null, 'TomTom, saat dicek' + (k.tunda_menit ? ' · tunda ±' + k.tunda_menit + ' mnt' : ''))));
+}
+
+function kartuBeritaRute(b) {
+  const ruas = (b.ruas || []).map((r) => RUAS_NAMA[r] || r).join(', ');
+  return h('div', { class: 'card news ' + (b.dampak === 'tinggi' ? 'neg' : '') },
+    h('div', { class: 'news-meta' }, chipDari(DAMPAK[b.dampak], b.dampak), ruas ? h('span', { class: 'chip' }, ruas) : null),
+    h('div', { class: 'news-title' }, b.judul),
+    b.ringkasan ? h('p', null, b.ringkasan) : null,
+    h('div', { class: 'foot' }, h('span', null, [b.sumber, b.waktu ? fmtWaktu(b.waktu) : null].filter(Boolean).join(' · ')),
+      b.url ? h('a', { class: 'open', href: b.url, target: '_blank', rel: 'noopener' }, 'Buka ›') : null));
+}
+
+function ikonCuaca(jenis) { return ikon(IC_KANTOR[jenis] || IC_KANTOR.berawan, { class: 'wx-ic wx-' + jenis, role: 'img', 'aria-label': jenis, 'aria-hidden': null }); }
+
+function renderKantor(el) {
+  el.replaceChildren(...kantorHead('Go to Office'), ...banners().filter(() => S.src !== 'demo'));
+  if (kantorKosong(el)) return;
+  const c = S.commute, rek = c.rekomendasi, target = keMenit(c.target);
+  const deps = c.berangkat || [];
+  if (!deps.includes(S.kantorDep)) S.kantorDep = rek.jam;
+  const dep = S.kantorDep, d0 = keMenit(dep);
+  el.append(h('div', { class: 'group-cap', style: 'margin:2px 4px 8px' }, c.terlambat ? 'Berangkat sekarang' : 'Kalau berangkat jam'),
+    h('div', { class: 'deps', role: 'group', 'aria-label': 'Jam berangkat', style: 'grid-template-columns:repeat(' + Math.max(deps.length, 1) + ',minmax(0,1fr))' },
+      deps.map((j) => h('button', { class: j === dep ? 'on' : '', 'aria-pressed': String(j === dep), onclick: () => { S.kantorDep = j; renderKantor(el); } }, jm(j)))));
+
+  const kunci = (o) => (c.mode === 'cepat' ? pJam(o, dep).menit : pJam(o, dep).hi);
+  const urut = c.opsi.slice().sort((a, b) => kunci(a) - kunci(b));
+  const best = dep === rek.jam ? (c.opsi.find((o) => o.id === rek.id) || urut[0]) : urut[0];
+  const pb = pJam(best, dep);
+  el.append(h('div', { class: 'card hero kantor-hero' },
+    h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'label' }, 'Rekomendasi berangkat ' + jm(dep)), chipDari(RISIKO[pb.risiko], pb.risiko)),
+    h('div', { class: 'kantor-pilih' }, best.nama),
+    h('div', { class: 'label' }, best.rute),
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('div', { class: 'v' }, jm(pb.tiba)), h('div', { class: 'k' }, 'Perkiraan tiba')),
+      h('div', { class: 'stat' }, h('div', { class: 'v' }, durasi(pb.menit)), h('div', { class: 'k' }, 'Pintu ke pintu')),
+      h('div', { class: 'stat' }, h('div', { class: 'v' }, best.paling_lambat ? jm(best.paling_lambat) : '–'), h('div', { class: 'k' }, 'Berangkat paling lambat'))),
+    h('p', { class: 'kantor-alasan' }, dep === rek.jam ? rek.alasan
+      : `Perkiraan tiba ${jm(pb.tiba)}, paling lambat ${jm(pb.tiba_hi)} (target tiba ${jm(c.target)}).`),
+    h('button', { class: 'btn teal', onclick: () => { S.ruteOpsi = best.id; switchTab('rute'); } }, 'Lihat rute per ruas')));
+
+  // kenapa: lalu lintas, berita, cuaca
+  const mobil = c.opsi.filter((o) => o.jenis === 'mobil').map((o) => pJam(o, dep));
+  const naik = Math.max(0, ...mobil.map((p) => p.menit - p.biasanya));
+  const nKej = (c.kejadian || []).filter((k) => k.serius).length + (c.berita || []).filter((b) => b.dampak !== 'rendah').length;
+  const slotR = ((c.cuaca || {}).rumah || {}).slot || [];
+  const pagi = slotR.slice().sort((a, b) => Math.abs(keMenit(a.jam) - d0) - Math.abs(keMenit(b.jam) - d0))[0];
+  const hujanNanti = slotR.find((s) => s.hujan && keMenit(s.jam) > d0 + 60);
+  const tile = (ic, warna, k, v) => h('div', { class: 'ftile' }, ikon(IC_KANTOR[ic], { class: 'ft-ic ' + warna }), h('div', { class: 'k' }, k), h('div', { class: 'v' }, v));
+  el.append(section('Kenapa?', null, null, h('div', { class: 'ftiles' },
+    tile('lalin', naik >= 5 ? 'warn-t' : 'teal-t', 'Lalu lintas', naik >= 5 ? `Mobil +${naik} mnt dari biasa` : 'Mobil seperti biasa'),
+    tile('berita', nKej ? 'down-t' : 'teal-t', 'Kejadian & berita', nKej ? `${nKej} di rutemu` : 'Tidak ada yang penting'),
+    tile(pagi && pagi.hujan ? 'hujan' : 'cerah', 'blue-t2', 'Cuaca', (pagi ? pagi.desk + ' saat berangkat' : 'Belum ada data') + (hujanNanti ? `, hujan mulai ${jm(hujanNanti.jam)}` : '')))));
+
+  // tiga pilihan dengan rentang tiba
+  const semua = c.opsi.map((o) => pJam(o, dep));
+  const axLo = Math.min(target - 20, ...semua.map((p) => d0 + p.lo)), axHi = Math.max(target + 15, ...semua.map((p) => d0 + p.hi));
+  const pos = (m) => ((m - axLo) / (axHi - axLo) * 100).toFixed(1) + '%';
+  const kartu = (o) => {
+    const p = pJam(o, dep);
+    const kej = (o.kejadian || []).map((i) => c.kejadian[i]).filter((k) => k && k.serius);
+    const ber = (o.berita || []).map((i) => c.berita[i]).filter((b) => b && b.dampak !== 'rendah');
+    const catatan = kej.length ? `${kej[0].jenis} di ${kej[0].lokasi || kej[0].jalan || 'rute'}` + (kej.length > 1 ? ` (+${kej.length - 1} lagi)` : '')
+      : ber.length && p.tambah_berita ? ber[0].judul : p.menit - p.biasanya >= 5 ? `+${p.menit - p.biasanya} mnt dari biasanya` : 'Tidak ada kejadian di rute.';
+    return h('div', { class: 'card tap opsi', role: 'button', tabindex: '0', onclick: () => { S.ruteOpsi = o.id; switchTab('rute'); } },
+      h('div', { class: 'row', style: 'align-items:flex-start' },
+        h('div', { class: 'grow' }, h('div', { class: 'row', style: 'gap:6px' }, h('b', { class: 'opsi-nama' }, o.nama),
+          o.id === best.id ? h('span', { class: 'chip teal-solid' }, 'TERBAIK') : null), h('div', { class: 'label' }, o.rute)),
+        h('div', { class: 'right' }, h('div', { class: 'opsi-tiba' }, jm(p.tiba)), h('div', { class: 'cap' }, durasi(p.menit) + ' ±' + Math.round((p.hi - p.lo) / 2)))),
+      h('div', { class: 'crange', 'aria-hidden': 'true' },
+        h('div', { class: 'crange-track' }),
+        h('div', { class: 'crange-bar ' + (d0 + p.hi <= target ? 'ok' : 'late'), style: `left:${pos(d0 + p.lo)};width:calc(${pos(d0 + p.hi)} - ${pos(d0 + p.lo)})` }),
+        h('div', { class: 'crange-dot', style: `left:${pos(d0 + p.menit)}` }),
+        h('div', { class: 'crange-target', style: `left:${pos(target)}` })),
+      h('div', { class: 'range-labels' }, h('span', null, jm(keJam(axLo))), h('span', { class: 'c' }, 'target ' + jm(c.target)), h('span', { class: 'r' }, jm(keJam(axHi)))),
+      h('div', { class: 'chips-in' }, chipDari(RISIKO[p.risiko], p.risiko), h('span', { class: 'chip' }, 'paling lambat ' + (o.paling_lambat ? jm(o.paling_lambat) : '–'))),
+      h('div', { class: 'opsi-cat' }, catatan));
+  };
+  el.append(section('Tiga pilihan', null, null, h('p', { class: 'cap', style: 'margin:-4px 4px 10px' }, 'Bar = rentang perkiraan tiba, titik = paling mungkin, garis = target tiba.'),
+    ...urut.map(kartu)));
+
+  // kejadian & berita
+  const kej = (c.kejadian || []).slice(0, 6), ber = c.berita || [];
+  el.append(section('Kejadian & berita di rutemu', null, null,
+    ...(kej.length || ber.length ? [...ber.map(kartuBeritaRute), ...kej.map((k) => kartuKejadian(k, c))]
+      : [h('div', { class: 'card empty', style: 'padding:20px' }, h('b', null, 'Tidak ada yang penting'), 'Tidak ada kecelakaan, perbaikan jalan, atau berita yang menyentuh rutemu saat dicek.')])));
+
+  // cuaca
+  const cu = c.cuaca || {};
+  el.append(section('Cuaca sampai sore', null, null, h('div', { class: 'card wx' }, ['rumah', 'kantor'].filter((k) => cu[k]).map((k) =>
+    h('div', { class: 'wx-row' }, h('div', { class: 'wx-nama' }, (k === 'rumah' ? 'Rumah · ' : 'Kantor · ') + cu[k].nama),
+      cu[k].slot && cu[k].slot.length ? h('div', { class: 'wx-grid' }, cu[k].slot.map((s) => h('div', { class: 'wx-slot' + (s.hujan ? ' rain' : '') },
+        h('div', { class: 'cap' }, jm(s.jam)), ikonCuaca(s.jenis), h('b', null, (s.suhu != null ? s.suhu : '–') + '°'), h('span', null, s.desk))))
+        : h('div', { class: 'cap' }, 'Prakiraan BMKG belum tersedia.'))))));
+
+  if (c.pulang) {
+    const pl = c.pulang;
+    el.append(h('div', { class: 'card pulang' }, ikon(IC_KANTOR.payung, { class: 'ft-ic blue-t2' }),
+      h('div', null, h('b', null, 'Untuk pulang ' + jm(pl.jam)), h('div', null, `Mobil ±${pl.mobil_menit} mnt, transum ±${pl.transum_menit} mnt.` + (pl.saran ? ' ' + pl.saran : '')))));
+  }
+  el.append(h('p', { class: 'foot-note' }, 'Lalu lintas & kejadian dari TomTom, cuaca dari BMKG, berita dirangkum Claude.', h('br'),
+    'Perkiraan, bukan jaminan. Cek lagi sebelum berangkat.'));
+}
+
+function renderRute(el) {
+  el.replaceChildren(...kantorHead('Rute per ruas'));
+  if (kantorKosong(el)) return;
+  const c = S.commute;
+  if (!c.opsi.some((o) => o.id === S.ruteOpsi)) S.ruteOpsi = c.rekomendasi.id;
+  const o = c.opsi.find((x) => x.id === S.ruteOpsi), p = pJam(o, o.ruas_jam);
+  el.append(h('div', { class: 'seg seg-lg', role: 'group', 'aria-label': 'Pilih rute' }, c.opsi.map((x) =>
+    h('button', { class: x.id === o.id ? 'on' : '', 'aria-pressed': String(x.id === o.id), onclick: () => { S.ruteOpsi = x.id; renderRute(el); } }, namaPendek(x)))));
+  el.append(h('div', { class: 'card', style: 'margin-top:14px' },
+    h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'label' }, 'Berangkat ' + jm(o.ruas_jam)), chipDari(RISIKO[p.risiko], p.risiko)),
+    h('div', { class: 'kantor-pilih', style: 'font-size:24px' }, o.nama),
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('div', { class: 'v' }, jm(p.tiba)), h('div', { class: 'k' }, 'Tiba')),
+      h('div', { class: 'stat' }, h('div', { class: 'v' }, p.menit + ' m'), h('div', { class: 'k' }, 'Hari ini')),
+      h('div', { class: 'stat' }, h('div', { class: 'v' }, p.biasanya + ' m'), h('div', { class: 'k' }, 'Biasanya')))));
+  let t = keMenit(o.ruas_jam);
+  const items = (o.ruas || []).map((r) => {
+    const mulai = keJam(t); t += r.menit;
+    const [st, kl] = STATUS_RUAS[r.status] || ['', ''];
+    return h('li', { class: 'tl-item' }, h('div', { class: 'tl-time' }, jm(mulai)), h('div', { class: 'tl-dot ' + kl }),
+      h('div', { class: 'grow' }, h('div', { class: 'tl-title' }, r.nama),
+        h('div', { class: 'chips-in' }, st ? h('span', { class: 'chip ' + kl }, st) : null, h('span', { class: 'cap' }, `${r.menit} mnt` + (r.biasanya ? ` · biasanya ${r.biasanya}` : ''))),
+        r.info ? h('div', { class: 'tl-info' }, r.info) : null));
+  });
+  items.push(h('li', { class: 'tl-item' }, h('div', { class: 'tl-time', style: 'font-weight:700' }, jm(keJam(t))), h('div', { class: 'tl-dot end' }),
+    h('div', { class: 'grow tl-title' }, 'Tiba di kantor')));
+  el.append(section('Per ruas', null, null, h('ol', { class: 'card tl' }, items)));
+  const kej = (o.kejadian || []).map((i) => c.kejadian[i]).filter(Boolean), ber = (o.berita || []).map((i) => c.berita[i]).filter(Boolean);
+  if (kej.length || ber.length) el.append(section('Di rute ini', null, null, ...ber.map(kartuBeritaRute), ...kej.slice(0, 6).map((k) => kartuKejadian(k, c))));
+  const target = keMenit(c.target);
+  el.append(section('Kalau berangkat jam lain', null, null, h('div', { class: 'card' },
+    h('div', { class: 'jam-grid', style: 'grid-template-columns:repeat(' + o.per_jam.length + ',minmax(0,1fr))' }, o.per_jam.map((x) =>
+      h('button', { class: 'jam-cell ' + (RISIKO[x.risiko] || ['', ''])[1], onclick: () => { S.kantorDep = x.jam; switchTab('kantor'); } },
+        h('span', null, jm(x.jam)), h('b', null, jm(x.tiba_hi)))))),
+    h('p', { class: 'cap', style: 'margin:8px 4px 0' }, `Atas: jam berangkat. Bawah: perkiraan tiba paling lambat (target ${jm(keJam(target))}).`)));
+  el.append(h('p', { class: 'foot-note' }, o.jenis === 'transum'
+    ? 'Waktu LRT, TJ, tunggu & jalan kaki memakai angka perkiraan di commute_config.json. Kabari kalau berbeda dari pengalamanmu.'
+    : 'Waktu per ruas dihitung dari lalu lintas TomTom. "Biasanya" = median 10 hari kerja terakhir (setelah data cukup).'));
 }
 
 function openPromo(id) {
@@ -1421,6 +1657,7 @@ function openUnlock() {
       const d = await dekripsi(S.feed.porto, raw);
       store.set(KEY.kunci, { salt: S.feed.porto.salt, k: b64e(raw) });
       S.raw = { latest: d.latest || {}, berita: d.berita, catatan: d.catatan || '', portfolio: d.portfolio };
+      S.commute = d.commute || null;
       S.locked = false;
       derive(); renderAll(); closeSheet();
       toast('Portofolio terbuka di perangkat ini');
@@ -1556,7 +1793,7 @@ function init() {
   // tampilkan cache dulu supaya app langsung terisi, lalu ambil data baru
   const mulai = async () => {
     const c = store.get(KEY.cache), f = store.get(KEY.feed);
-    if (!cfg.demo && cfg.token && c && c.repo === cfg.repo && c.raw) { S.raw = c.raw; S.promo = c.promo || null; S.src = 'cache'; S.fetchedAt = c.fetchedAt; S.locked = false; S.portoAda = true; }
+    if (!cfg.demo && cfg.token && c && c.repo === cfg.repo && c.raw) { S.raw = c.raw; S.promo = c.promo || null; S.commute = c.commute || null; S.src = 'cache'; S.fetchedAt = c.fetchedAt; S.locked = false; S.portoAda = true; }
     else if (!cfg.demo && !cfg.token && f && f.feed) { try { await pakaiFeed(f.feed); S.src = 'cache'; S.fetchedAt = f.fetchedAt; } catch (e) { S.raw = null; } }
     derive();
     renderAll();

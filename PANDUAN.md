@@ -1,7 +1,16 @@
-# Swing IDX · App iPhone (v1.2)
+# Swing IDX · App iPhone (v1.4)
 
 Web app (PWA) yang dipasang lewat Safari, tanpa Mac dan tanpa App Store.
 Alamat: **https://rezalutfi40.github.io/swing-idx-app/**
+
+## Go to Office (v1.4)
+Ruang ketiga **Kantor** (warna hijau-teal), bisa dibuka dari Beranda atau tombol **Investasi | Promo | Kantor** di atas.
+Di pagi hari kerja (sebelum 10.00 WIB) kartu Go to Office tampil paling atas di Beranda.
+- **Hari ini:** pilih jam berangkat, lihat rekomendasi (transum / mobil via Jagorawi / mobil via Jl Raya Bogor), perkiraan tiba,
+  jam berangkat paling lambat, alasan, rentang tiba tiap pilihan terhadap target, kejadian & berita di rute, cuaca rumah & kantor sampai sore,
+  dan saran untuk pulang.
+- **Rute:** rincian per ruas (jam lewat, menit hari ini vs biasanya, status) dan tabel "kalau berangkat jam lain".
+- Datanya memakai lokasi rumah, jadi ikut **dikunci PIN** seperti portofolio. Dihitung bot (workflow `commute` di repo swing-trade).
 
 ## Cara kerja data
 - Setiap kali bot selesai jalan, workflow **feed-app** di repo `swing-trade` membuat `feed.json` dan mengirimnya ke repo `swing-idx-app`.

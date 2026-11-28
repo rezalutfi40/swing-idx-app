@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Swing IDX</title>
-<meta name="description" content="Investasi (swing trade saham IDX, emas Antam) dan promo F&amp;B harian, dari bot swing-trade.">
+<meta name="description" content="Investasi (swing trade saham IDX, emas Antam), promo F&amp;B harian, dan rekomendasi berangkat kerja, dari bot swing-trade.">
 <meta name="theme-color" content="#f2f1ec">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -28,6 +28,7 @@
     <nav class="space-seg" id="space-seg" aria-label="Pilih bagian">
       <button type="button" data-space="investasi">Investasi</button>
       <button type="button" data-space="promo">Promo</button>
+      <button type="button" data-space="kantor">Kantor</button>
     </nav>
     <div class="topbar-actions">
       <button class="icon-btn" id="btn-refresh" aria-label="Muat ulang data">
@@ -49,6 +50,8 @@
     <section class="page" id="page-promo" data-title="Promo hari ini"></section>
     <section class="page" id="page-minggu" data-title="Minggu ini"></section>
     <section class="page" id="page-simpan" data-title="Tersimpan"></section>
+    <section class="page" id="page-kantor" data-title="Go to Office"></section>
+    <section class="page" id="page-rute" data-title="Rute per ruas"></section>
   </main>
 
   <nav class="tabbar" id="tabbar" aria-label="Menu Investasi">
@@ -88,6 +91,17 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
       Tersimpan
       <span class="badge badge-soft" id="badge-simpan" hidden></span>
+    </button>
+  </nav>
+
+  <nav class="tabbar tabbar-kantor" id="tabbar-kantor" aria-label="Menu Go to Office">
+    <button class="tab" data-tab="kantor">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/></svg>
+      Hari ini
+    </button>
+    <button class="tab" data-tab="rute">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg>
+      Rute
     </button>
   </nav>
 
