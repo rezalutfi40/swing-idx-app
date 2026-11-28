@@ -5,7 +5,7 @@
  * Transaksi tetap dicatat lewat bot Telegram: app menyusun perintahnya, lalu membuka Telegram. */
 'use strict';
 
-const VERSION = '1.3.1';
+const VERSION = '1.3.2';
 const FEE_BELI = 0.0015, FEE_JUAL = 0.0025, LEMBAR = 100, PERINGATAN_DEKAT_SL = 0.02, TIME_STOP_HARI = 35;
 const DEF_CFG = { repo: 'rezalutfi40/swing-trade', branch: 'main', token: '', bot: '', theme: 'light', demo: false };
 const KEY = { cfg: 'swingidx.cfg', cache: 'swingidx.cache', feed: 'swingidx.feed', kunci: 'swingidx.kunci', simpan: 'swingidx.promoSimpan' };
@@ -792,7 +792,7 @@ function derivePromo() {
   if (!src) { P = null; return; }
   const str = (v) => (v == null ? '' : String(v).trim());
   const list = src.promo.map((p, i) => ({
-    id: str(p.id) || 'p' + i, merchant: str(p.merchant), domain: str(p.domain).replace(/[^a-z0-9.-]/gi, ''), logo: httpsOk(p.logo),
+    id: str(p.id) || 'p' + i, merchant: str(p.merchant), domain: str(p.domain).replace(/[^a-z0-9.-]/gi, ''), logo: httpsOk(p.logo), logoLokal: /^logos\/[a-z0-9._-]+\.png$/.test(p.logo_lokal || '') ? p.logo_lokal : '',
     instagram: str(p.instagram).replace(/^@/, '').replace(/[^a-z0-9._]/gi, ''),
     judul: str(p.judul), ringkasan: str(p.ringkasan), nilai: str(p.nilai), awalan: str(p.nilai_awalan), satuan: str(p.nilai_satuan),
     bobot: num(p.bobot) || 0, kategori: (p.kategori || []).map((k) => str(k).toLowerCase()), metode: str(p.metode), metodeJenis: str(p.metode_jenis).toLowerCase(),
@@ -819,7 +819,7 @@ function toggleSimpan(p) {
 function logoPromo(p, besar) {
   const ini = p.merchant.split(/[\s·&.'-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   const box = h('div', { class: 'plogo' + (besar ? ' big' : ''), role: 'img', 'aria-label': 'Logo ' + p.merchant }, ini);
-  const src = [p.logo,
+  const src = [p.logoLokal, p.logo,
     p.domain && 'https://unavatar.io/' + encodeURIComponent(p.domain) + '?fallback=false',
     p.instagram && 'https://unavatar.io/instagram/' + encodeURIComponent(p.instagram) + '?fallback=false',
     p.domain && 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(p.domain) + '&sz=128'].filter(Boolean);
