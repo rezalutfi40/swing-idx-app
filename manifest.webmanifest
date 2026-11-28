@@ -1,7 +1,7 @@
 {
   "name": "Swing IDX",
   "short_name": "Swing IDX",
-  "description": "Rekomendasi swing trade saham IDX dan emas Antam dari bot swing-trade.",
+  "description": "Investasi (swing trade saham IDX, emas Antam) dan promo F&B harian dari bot swing-trade.",
   "lang": "id",
   "start_url": "./",
   "scope": "./",

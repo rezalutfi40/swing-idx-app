@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Swing IDX</title>
-<meta name="description" content="Rekomendasi swing trade saham IDX dan emas Antam, dari bot swing-trade.">
+<meta name="description" content="Investasi (swing trade saham IDX, emas Antam) dan promo F&amp;B harian, dari bot swing-trade.">
 <meta name="theme-color" content="#f2f1ec">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,9 +17,18 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="app">
+<div id="app" data-space="beranda">
   <header class="topbar" id="topbar">
-    <div class="topbar-title" id="topbar-title">Ringkasan</div>
+    <div class="topbar-left">
+      <button class="icon-btn" id="btn-beranda" aria-label="Kembali ke Beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </button>
+    </div>
+    <div class="topbar-title" id="topbar-title" hidden>Ringkasan</div>
+    <nav class="space-seg" id="space-seg" aria-label="Pilih bagian">
+      <button type="button" data-space="investasi">Investasi</button>
+      <button type="button" data-space="promo">Promo</button>
+    </nav>
     <div class="topbar-actions">
       <button class="icon-btn" id="btn-refresh" aria-label="Muat ulang data">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
@@ -31,15 +40,19 @@
   </header>
 
   <main>
-    <section class="page active" id="page-home" data-title="Ringkasan"></section>
+    <section class="page active" id="page-beranda" data-title="Beranda"></section>
+    <section class="page" id="page-home" data-title="Ringkasan"></section>
     <section class="page" id="page-kandidat" data-title="Kandidat"></section>
     <section class="page" id="page-porto" data-title="Portofolio"></section>
     <section class="page" id="page-emas" data-title="Emas Antam"></section>
     <section class="page" id="page-berita" data-title="Berita"></section>
+    <section class="page" id="page-promo" data-title="Promo hari ini"></section>
+    <section class="page" id="page-minggu" data-title="Minggu ini"></section>
+    <section class="page" id="page-simpan" data-title="Tersimpan"></section>
   </main>
 
-  <nav class="tabbar" id="tabbar">
-    <button class="tab active" data-tab="home">
+  <nav class="tabbar" id="tabbar" aria-label="Menu Investasi">
+    <button class="tab" data-tab="home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
       Ringkasan
     </button>
@@ -59,6 +72,22 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a1 1 0 0 1 1 1v13a2 2 0 0 0 2-2V8"/><path d="M4 5v13a2 2 0 0 0 2 2h14"/><path d="M8 9h6M8 13h6M8 17h3"/></svg>
       Berita
       <span class="badge" id="badge-berita" hidden></span>
+    </button>
+  </nav>
+
+  <nav class="tabbar tabbar-promo" id="tabbar-promo" aria-label="Menu Promo">
+    <button class="tab" data-tab="promo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
+      Hari ini
+    </button>
+    <button class="tab" data-tab="minggu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      Minggu ini
+    </button>
+    <button class="tab" data-tab="simpan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+      Tersimpan
+      <span class="badge badge-soft" id="badge-simpan" hidden></span>
     </button>
   </nav>
 

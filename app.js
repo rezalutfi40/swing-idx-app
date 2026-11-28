@@ -5,10 +5,10 @@
  * Transaksi tetap dicatat lewat bot Telegram: app menyusun perintahnya, lalu membuka Telegram. */
 'use strict';
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const FEE_BELI = 0.0015, FEE_JUAL = 0.0025, LEMBAR = 100, PERINGATAN_DEKAT_SL = 0.02, TIME_STOP_HARI = 35;
 const DEF_CFG = { repo: 'rezalutfi40/swing-trade', branch: 'main', token: '', bot: '', theme: 'light', demo: false };
-const KEY = { cfg: 'swingidx.cfg', cache: 'swingidx.cache', feed: 'swingidx.feed', kunci: 'swingidx.kunci' };
+const KEY = { cfg: 'swingidx.cfg', cache: 'swingidx.cache', feed: 'swingidx.feed', kunci: 'swingidx.kunci', simpan: 'swingidx.promoSimpan' };
 
 /* ---------- penyimpanan ---------- */
 const store = {
@@ -18,9 +18,11 @@ const store = {
 };
 let cfg = Object.assign({}, DEF_CFG, store.get(KEY.cfg, {}));
 if (!cfg.temaV2) { cfg.theme = 'light'; cfg.temaV2 = true; } // v1.1: tema terang jadi bawaan
-const S = { raw: null, src: 'none', fetchedAt: null, error: null, loading: false, tab: 'home', feed: null, locked: false, portoAda: false, feedHilang: false,
+const S = { raw: null, promo: null, src: 'none', fetchedAt: null, error: null, loading: false, tab: 'beranda', space: 'beranda', tabInv: 'home', tabPromo: 'promo',
+  promoFilter: 'semua', promoHari: null, promoDetail: null, feed: null, locked: false, portoAda: false, feedHilang: false,
   newsFilter: 'semua', newsView: 'alert', sortK: 'skor', tf: 'mingguan', detail: null };
 let D = null; // data turunan
+let P = null; // promo turunan
 
 /* ---------- util ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -84,6 +86,7 @@ const fmtTgl = (iso, opt) => {
   return isNaN(d) ? iso : new Intl.DateTimeFormat('id-ID', Object.assign({ timeZone: 'UTC', day: 'numeric', month: 'short', year: '2-digit' }, opt)).format(d);
 };
 const hariIniJkt = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+const tambahHari = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 /* Angka untuk perintah Telegram: bot membaca titik sebagai ribuan dan koma sebagai desimal. */
 const angkaCmd = (v) => {
   const x = Math.round(+v * 100) / 100;
@@ -152,6 +155,7 @@ async function dekripsi(p, raw) {
 async function pakaiFeed(feed) {
   S.feed = feed;
   S.portoAda = !!feed.porto;
+  S.promo = (feed.publik && feed.publik.promo) || null;
   const k = store.get(KEY.kunci);
   if (feed.porto && k && k.salt === feed.porto.salt) {
     try {
@@ -175,17 +179,19 @@ async function load(manual) {
     if (cfg.demo) {
       await pakaiDemo();
     } else if (cfg.token) {
-      const [lt, br, ct, pf] = await Promise.all([
+      const [lt, br, ct, pf, pr] = await Promise.all([
         gh('data/latest.json'),
         gh('data/berita.json').catch(() => null),
         gh('data/catatan_ai.md').catch(() => null),
         gh('data/portfolio.json').catch(() => null),
+        gh('data/promo.json').catch(() => null),
       ]);
       if (lt == null) throw new Error('data/latest.json tidak ditemukan. Cek nama repo, branch, dan akses token ke repo itu.');
       const parse = (t) => { try { return t ? JSON.parse(t) : null; } catch (e) { return null; } };
       S.raw = { latest: JSON.parse(lt), berita: parse(br), catatan: ct || '', portfolio: parse(pf) };
+      S.promo = parse(pr);
       S.src = 'live'; S.locked = false; S.portoAda = true;
-      store.set(KEY.cache, { raw: S.raw, fetchedAt: new Date().toISOString(), repo: cfg.repo });
+      store.set(KEY.cache, { raw: S.raw, promo: S.promo, fetchedAt: new Date().toISOString(), repo: cfg.repo });
     } else {
       let r;
       try { r = await fetch('feed.json?t=' + Date.now(), { cache: 'no-store' }); } catch (e) { throw new Error('Tidak ada koneksi internet.'); }
@@ -206,7 +212,7 @@ async function load(manual) {
     if (!S.raw || S.src === 'demo') {
       if (cfg.token) {
         const c = store.get(KEY.cache);
-        if (c && c.repo === cfg.repo && c.raw) { S.raw = c.raw; S.src = 'cache'; S.fetchedAt = c.fetchedAt; S.locked = false; }
+        if (c && c.repo === cfg.repo && c.raw) { S.raw = c.raw; S.promo = c.promo || null; S.src = 'cache'; S.fetchedAt = c.fetchedAt; S.locked = false; }
       } else {
         const c = store.get(KEY.feed);
         if (c && c.feed) { await pakaiFeed(c.feed); S.src = 'cache'; S.fetchedAt = c.fetchedAt; }
@@ -226,6 +232,10 @@ async function pakaiDemo() {
   const r = await fetch('demo.json', { cache: 'no-cache' });
   const d = await r.json();
   S.raw = { latest: d.latest, berita: d.berita, catatan: d.catatan, portfolio: null };
+  // tanggal promo contoh relatif terhadap hari ini supaya demo selalu terisi
+  const hi = hariIniJkt();
+  S.promo = d.promo ? Object.assign({}, d.promo, { diperbarui: null, promo: (d.promo.promo || []).map((p) => Object.assign({}, p,
+    { mulai: p.mulai_hari != null ? tambahHari(hi, p.mulai_hari) : p.mulai, sampai: p.sampai_hari != null ? tambahHari(hi, p.sampai_hari) : p.sampai })) }) : null;
   S.src = 'demo'; S.locked = false; S.portoAda = false;
 }
 
@@ -243,6 +253,7 @@ function statusPosisi(h, sl, tp, hari) {
 }
 
 function derive() {
+  derivePromo();
   if (!S.raw) { D = null; return; }
   const L = S.raw.latest || {};
   const port = L.portfolio || {};
@@ -321,7 +332,9 @@ function derive() {
 }
 
 /* ---------- kerangka & navigasi ---------- */
-const PAGES = { home: renderHome, kandidat: renderKandidat, porto: renderPorto, emas: renderEmas, berita: renderBerita };
+const PAGES = { beranda: renderBeranda, home: renderHome, kandidat: renderKandidat, porto: renderPorto, emas: renderEmas, berita: renderBerita,
+  promo: renderPromo, minggu: renderMinggu, simpan: renderSimpan };
+const TAB_PROMO = ['promo', 'minggu', 'simpan'];
 
 function renderAll() {
   for (const [id, fn] of Object.entries(PAGES)) {
@@ -333,16 +346,29 @@ function renderAll() {
   const b = $('#badge-berita');
   b.hidden = !(D && D.negTinggi > 0);
   if (D) b.textContent = D.negTinggi;
+  const bs = $('#badge-simpan'), ns = promoTersimpan().filter((p) => p.sampai >= hariIniJkt()).length;
+  bs.hidden = !ns; bs.textContent = ns;
   if (S.detail) renderDetail();
+  if (S.promoDetail) renderPromoDetail();
   onScroll();
 }
 
 function switchTab(tab) {
   if (S.tab === tab) { const el = $('#page-' + tab); el.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   S.tab = tab;
+  if (TAB_PROMO.includes(tab)) S.tabPromo = tab; else if (tab !== 'beranda') S.tabInv = tab;
   document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === 'page-' + tab));
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tab));
   onScroll();
+}
+
+/** Ruang app: beranda (pilihan), investasi (swing trade, emas, berita) atau promo (promo F&B). */
+function switchSpace(sp) {
+  S.space = sp;
+  $('#app').dataset.space = sp;
+  document.querySelectorAll('#space-seg button').forEach((b) => b.classList.toggle('on', b.dataset.space === sp));
+  const tab = sp === 'promo' ? S.tabPromo : sp === 'investasi' ? S.tabInv : 'beranda';
+  if (S.tab === tab) onScroll(); else switchTab(tab);
 }
 
 function onScroll() {
@@ -716,8 +742,243 @@ function renderMd(el, text) {
   });
 }
 
+/* ---------- Beranda ---------- */
+const IC_SP = {
+  investasi: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+  promo: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  setel: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+};
+const ikon = (path, attrs) => sv('svg', Object.assign({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', svg: path }, attrs));
+
+function renderBeranda(el) {
+  const tgl = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+  const kartu = (sp, kelas, judul, desk) => h('button', { type: 'button', class: 'bcard' + (sp === 'investasi' ? ' hero' : ''), onclick: () => switchSpace(sp) },
+    h('div', { class: 'bic ' + kelas }, ikon(IC_SP[sp])),
+    h('div', { class: 'grow', style: 'flex:1;min-width:0' }, h('div', { class: 'bt' }, judul), h('div', { class: 'bd' }, desk)),
+    chev());
+  el.replaceChildren(
+    h('div', { class: 'brand-row' }, h('span', { class: 'brand' }, 'SWING IDX'),
+      h('button', { class: 'icon-btn', 'aria-label': 'Pengaturan', onclick: () => openSettings() }, ikon(IC_SP.setel))),
+    h('h1', { class: 'beranda-title' }, 'Mau buka apa', h('br'), 'hari ini?'),
+    h('p', { class: 'page-sub', style: 'font-size:14px;margin-bottom:22px' }, tgl),
+    kartu('investasi', 'gold', 'Investasi', 'Swing trade saham IDX, emas Antam, berita pasar'),
+    kartu('promo', 'blue', 'Promo', 'Promo F&B hari ini dari bank, e-wallet & brand'));
+}
+
+/* ---------- Promo F&B (data/promo.json ditulis jadwal Claude, disaring publish_feed.py) ---------- */
+const HARI = ['min', 'sen', 'sel', 'rab', 'kam', 'jum', 'sab'];
+const HARI_NAMA = { sen: 'Sen', sel: 'Sel', rab: 'Rab', kam: 'Kam', jum: 'Jum', sab: 'Sab', min: 'Min' };
+const FILTER_PROMO = [['semua', 'Semua'], ['habis', 'Berakhir hari ini'], ['kopi', 'Kopi & minuman'], ['makan', 'Makan'], ['delivery', 'Delivery'], ['bank', 'Kartu bank'], ['ewallet', 'E-wallet']];
+const IC_PROMO = {
+  rcpt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  pct: '<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  bag: '<path d="M5 8h14l-1 12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  card: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6.5 15h4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+};
+const httpsOk = (u) => (/^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? String(u) : '');
+const hariDari = (iso) => HARI[new Date(iso + 'T00:00:00Z').getUTCDay()];
+const berlakuPada = (p, iso) => (!p.mulai || p.mulai <= iso) && p.sampai >= iso && (!p.hari || p.hari.includes(hariDari(iso)));
+const tglPendek = (iso) => fmtTgl(iso, { weekday: 'short', day: 'numeric', month: 'short', year: undefined });
+
+function derivePromo() {
+  const src = S.promo && Array.isArray(S.promo.promo) ? S.promo : null;
+  if (!src) { P = null; return; }
+  const str = (v) => (v == null ? '' : String(v).trim());
+  const list = src.promo.map((p, i) => ({
+    id: str(p.id) || 'p' + i, merchant: str(p.merchant), domain: str(p.domain).replace(/[^a-z0-9.-]/gi, ''), logo: httpsOk(p.logo),
+    judul: str(p.judul), ringkasan: str(p.ringkasan), nilai: str(p.nilai), awalan: str(p.nilai_awalan), satuan: str(p.nilai_satuan),
+    bobot: num(p.bobot) || 0, kategori: (p.kategori || []).map((k) => str(k).toLowerCase()), metode: str(p.metode), metodeJenis: str(p.metode_jenis).toLowerCase(),
+    layanan: str(p.layanan), minTrx: num(p.min_transaksi), maksDiskon: num(p.maks_diskon), hari: Array.isArray(p.hari) && p.hari.length ? p.hari.map((x) => str(x).toLowerCase().slice(0, 3)) : null,
+    mulai: /^\d{4}-\d\d-\d\d$/.test(p.mulai || '') ? p.mulai : '', sampai: str(p.sampai), jam: str(p.jam_selesai), dicek: str(p.dicek),
+    syarat: (p.syarat || []).map(str).filter(Boolean),
+    sumber: (p.sumber || []).map((s) => ({ nama: str(s && s.nama), url: httpsOk(s && s.url), jenis: s && s.jenis === 'resmi' ? 'resmi' : 'berita' })).filter((s) => s.url),
+  })).filter((p) => p.merchant && p.judul && p.nilai && /^\d{4}-\d\d-\d\d$/.test(p.sampai) && p.sumber.length);
+  P = { diperbarui: src.diperbarui, list };
+}
+
+function promoTersimpan() { return store.get(KEY.simpan, []); }
+function cariPromo(id) { return (P && P.list.find((p) => p.id === id)) || promoTersimpan().find((p) => p.id === id) || null; }
+function sudahSimpan(id) { return promoTersimpan().some((p) => p.id === id); }
+function toggleSimpan(p) {
+  const s = promoTersimpan();
+  const ada = s.some((x) => x.id === p.id);
+  store.set(KEY.simpan, ada ? s.filter((x) => x.id !== p.id) : [p].concat(s).slice(0, 60));
+  toast(ada ? 'Dihapus dari Tersimpan' : 'Disimpan');
+  renderAll();
+}
+
+function logoPromo(p, besar) {
+  const ini = p.merchant.split(/[\s·&.-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const box = h('div', { class: 'plogo' + (besar ? ' big' : ''), role: 'img', 'aria-label': 'Logo ' + p.merchant }, ini);
+  const src = p.logo || (p.domain ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(p.domain) + '&sz=128' : '');
+  if (src) {
+    const img = h('img', { src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
+    img.addEventListener('error', () => img.remove());
+    img.addEventListener('load', () => { if (img.naturalWidth < 24) img.remove(); }); // ikon bawaan / terlalu kecil: pakai inisial
+    box.append(img);
+  }
+  return box;
+}
+
+function chipSampai(p, hi) {
+  if (p.sampai < hi) return h('span', { class: 'chip' }, 'Sudah berakhir');
+  if (p.sampai === hi) return h('span', { class: 'chip warn' }, p.jam ? 'Berakhir ' + p.jam.replace(':', '.') : 'Berakhir hari ini');
+  return h('span', { class: 'chip' }, 's.d. ' + tglPendek(p.sampai));
+}
+
+function kartuPromo(p, hi) {
+  return h('div', { class: 'card tap prow' + (p.sampai < hi ? ' ended' : ''), role: 'button', tabindex: '0', onclick: () => openPromo(p.id),
+    onkeydown: (e) => { if (e.key === 'Enter') openPromo(p.id); } },
+  logoPromo(p),
+  h('div', { class: 'grow' }, h('div', { class: 'label' }, p.merchant), h('div', { class: 'pt' }, p.judul),
+    h('div', { class: 'chips-in' }, chipSampai(p, hi), p.metode ? h('span', { class: 'chip blue-t' }, p.metode) : null)),
+  h('div', { class: 'pval' }, h('b', null, p.nilai), p.satuan || p.awalan ? h('span', null, p.satuan || p.awalan) : null));
+}
+
+function promoHead(title) {
+  const sub = h('div', { class: 'page-sub' });
+  sub.append(h('span', null, new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'short' }).format(new Date())));
+  if (P && P.diperbarui) sub.append(h('span', null, '· diperbarui ' + fmtWaktu(P.diperbarui)));
+  if (S.src === 'demo') sub.append(h('span', { class: 'pill-demo' }, 'DEMO'));
+  if (S.src === 'cache') sub.append(h('span', { class: 'pill-stale' }, 'Offline'));
+  return [h('h1', { class: 'large-title' }, title), sub];
+}
+
+function promoKosong(el) {
+  if (S.loading && !P) { el.append(...skeleton()); return true; }
+  if (!P) {
+    el.append(h('div', { class: 'card empty' }, h('b', null, 'Promo belum tersedia'),
+      S.error && S.src !== 'feed' ? S.error : 'Daftar promo F&B dirangkum Claude setiap pagi dan muncul di sini setelah bot mengirim feed.'));
+    return true;
+  }
+  return false;
+}
+
+const urutPromo = (a, b) => b.bobot - a.bobot || a.sampai.localeCompare(b.sampai);
+const cocokFilter = (p, f, hi) => f === 'semua' || (f === 'habis' ? p.sampai === hi : f === 'bank' || f === 'ewallet' ? p.metodeJenis === f : p.kategori.includes(f));
+
+function renderPromo(el) {
+  el.replaceChildren(...promoHead('Promo hari ini'), ...banners().filter(() => S.src !== 'demo'));
+  if (promoKosong(el)) return;
+  const hi = hariIniJkt();
+  const aktif = P.list.filter((p) => berlakuPada(p, hi)).sort(urutPromo);
+  if (!aktif.length) {
+    el.append(h('div', { class: 'card empty' }, h('b', null, 'Tidak ada promo untuk hari ini'), 'Cek tab Minggu ini untuk promo hari lain.'));
+    return;
+  }
+  const top = aktif[0];
+  if (top.bobot > 0) {
+    el.append(h('div', { class: 'card tap hero', role: 'button', tabindex: '0', onclick: () => openPromo(top.id) },
+      h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'label' }, 'Diskon terbesar hari ini'), chipSampai(top, hi)),
+      h('div', { class: 'phero-val' }, top.awalan ? h('span', null, top.awalan) : null, h('b', null, top.nilai)),
+      h('div', { class: 'ptitle' }, top.merchant + ' · ' + top.judul),
+      top.ringkasan ? h('div', { class: 'muted', style: 'font-size:14px;margin-top:2px' }, top.ringkasan) : null));
+  }
+  const chips = h('div', { class: 'chips', style: 'margin-top:18px' }, FILTER_PROMO.map(([k, t]) =>
+    h('button', { class: S.promoFilter === k ? 'on' : '', onclick: () => { S.promoFilter = k; renderPromo(el); } }, t)));
+  el.append(chips);
+  const f = S.promoFilter;
+  const tampil = (p) => cocokFilter(p, f, hi) && !(f === 'semua' && top.bobot > 0 && p.id === top.id); // promo di kartu atas tidak diulang
+  const habis = aktif.filter((p) => p.sampai === hi && tampil(p));
+  const lain = f === 'habis' ? [] : aktif.filter((p) => p.sampai !== hi && tampil(p));
+  if (habis.length) el.append(section('Berakhir hari ini', null, null, ...habis.map((p) => kartuPromo(p, hi))));
+  if (lain.length) el.append(section('Masih berlaku', null, null, ...lain.map((p) => kartuPromo(p, hi))));
+  if (!habis.length && !lain.length) el.append(h('div', { class: 'card empty', style: 'padding:22px' }, h('b', null, 'Tidak ada promo di kategori ini'), 'Coba kategori lain.'));
+  el.append(h('p', { class: 'foot-note' }, 'Dirangkum Claude dari berita, situs bank, e-wallet & brand.', h('br'), 'Syarat bisa berubah, cek lagi sebelum bayar.'));
+}
+
+function renderMinggu(el) {
+  el.replaceChildren(...promoHead('Minggu ini'));
+  if (promoKosong(el)) return;
+  const hi = hariIniJkt();
+  const hari = Array.from({ length: 7 }, (_, i) => tambahHari(hi, i));
+  if (!hari.includes(S.promoHari)) S.promoHari = hi;
+  el.append(h('div', { class: 'days' }, hari.map((d, i) => {
+    const n = P.list.filter((p) => berlakuPada(p, d)).length;
+    return h('button', { class: S.promoHari === d ? 'on' : '', 'aria-label': tglPendek(d) + ', ' + n + ' promo', onclick: () => { S.promoHari = d; renderMinggu(el); } },
+      i === 0 ? 'Hari ini' : HARI_NAMA[hariDari(d)], h('b', null, d.slice(8).replace(/^0/, '')), h('i', null, n + ' promo'));
+  })));
+  const list = P.list.filter((p) => berlakuPada(p, S.promoHari)).sort(urutPromo);
+  if (!list.length) el.append(h('div', { class: 'card empty', style: 'padding:22px' }, h('b', null, 'Belum ada promo untuk hari ini'), 'Promo baru ditambahkan tiap pagi.'));
+  else el.append(...list.map((p) => kartuPromo(p, hi)));
+}
+
+function renderSimpan(el) {
+  el.replaceChildren(...promoHead('Tersimpan'));
+  const hi = hariIniJkt();
+  const s = promoTersimpan().slice().sort((a, b) => (a.sampai < hi) - (b.sampai < hi) || a.sampai.localeCompare(b.sampai));
+  if (!s.length) {
+    el.append(h('div', { class: 'card empty' }, h('b', null, 'Belum ada promo tersimpan'), 'Buka promo, lalu ketuk Simpan supaya tidak lupa.'));
+    return;
+  }
+  el.append(...s.map((p) => kartuPromo(p, hi)));
+  if (s.some((p) => p.sampai < hi)) el.append(h('div', { class: 'btn-row' }, h('button', { class: 'btn ghost small', onclick: () => {
+    store.set(KEY.simpan, promoTersimpan().filter((p) => p.sampai >= hariIniJkt())); renderAll(); toast('Promo yang sudah berakhir dihapus'); } }, 'Hapus yang sudah berakhir')));
+}
+
+function openPromo(id) {
+  if (!cariPromo(id)) return;
+  S.detail = null;
+  S.promoDetail = id;
+  renderPromoDetail();
+  $('#screen-body').scrollTop = 0;
+  requestAnimationFrame(() => $('#screen').classList.add('open'));
+}
+
+function renderPromoDetail() {
+  const p = cariPromo(S.promoDetail);
+  if (!p) return;
+  const hi = hariIniJkt();
+  $('#screen-title').textContent = 'Detail promo';
+  const body = $('#screen-body');
+  body.replaceChildren();
+  const hariIni = berlakuPada(p, hi);
+  const jenis = [p.kategori.includes('delivery') ? 'Delivery' : null, p.metodeJenis === 'bank' ? 'Kartu bank' : p.metodeJenis === 'ewallet' ? 'E-wallet' : null].filter(Boolean).join(' · ');
+  body.append(h('div', { class: 'card hero' },
+    h('div', { class: 'row' }, logoPromo(p, true), h('div', { class: 'grow' }, h('div', { style: 'font-weight:700;font-size:17px' }, p.merchant), jenis ? h('div', { class: 'label' }, jenis) : null)),
+    h('div', { class: 'phero-val', style: 'margin-top:16px' }, p.awalan ? h('span', null, p.awalan) : null, h('b', null, p.nilai)),
+    h('div', { class: 'ptitle', style: 'font-size:16px' }, p.judul),
+    p.ringkasan ? h('div', { class: 'muted', style: 'font-size:14px;margin-top:2px' }, p.ringkasan) : null,
+    h('div', { class: 'chips-in', style: 'display:flex;flex-wrap:wrap;gap:6px;margin-top:12px' }, chipSampai(p, hi),
+      p.sampai >= hi ? h('span', { class: 'chip ' + (hariIni ? 'up' : '') }, hariIni ? 'Berlaku hari ini' : 'Tidak berlaku hari ini') : null)));
+
+  const kv = (ic, v, k, wide) => h('div', { class: wide ? 'wide' : null }, h('div', { class: 'ic' }, ikon(IC_PROMO[ic], { 'stroke-width': 1.9 })),
+    h('div', { style: 'min-width:0' }, h('div', { class: 'v' }, v), h('div', { class: 'k' }, k)));
+  const periode = (p.mulai && p.mulai !== p.sampai ? tglPendek(p.mulai) + ' – ' : '') + tglPendek(p.sampai) + (p.jam ? ', ' + p.jam.replace(':', '.') : '');
+  const isi = [
+    p.minTrx != null ? kv('rcpt', p.minTrx ? rpK(p.minTrx) : 'Tanpa minimum', 'Min. transaksi') : null,
+    p.maksDiskon ? kv('pct', rpK(p.maksDiskon), 'Maks. diskon') : null,
+    kv('cal', p.hari ? p.hari.map((x) => HARI_NAMA[x] || x).join(', ') : 'Setiap hari', 'Hari berlaku'),
+    p.layanan ? kv('bag', p.layanan, 'Layanan') : null,
+    kv('clock', periode, 'Periode', true),
+    p.metode ? kv('card', p.metode, 'Metode bayar', true) : null,
+  ].filter(Boolean);
+  body.append(h('div', { class: 'card', style: 'margin-top:10px' }, h('div', { class: 'kvi' }, isi)));
+
+  if (p.syarat.length) body.append(section('Syarat', null, null, h('div', { class: 'card', style: 'padding:6px 16px' }, h('ul', { class: 'reasons' },
+    p.syarat.map((t, i) => h('li', null, h('span', { class: 'mk ok' }, String(i + 1)), h('span', null, t)))))));
+
+  body.append(section('Sumber', null, null,
+    h('div', { class: 'list' }, p.sumber.map((s) => h('a', { class: 'src-item', href: s.url, target: '_blank', rel: 'noopener noreferrer' },
+      h('span', { class: 'chip ' + (s.jenis === 'resmi' ? 'up' : '') }, s.jenis === 'resmi' ? 'Resmi' : 'Berita'),
+      h('div', { class: 'grow' }, h('b', null, s.nama || s.url.replace(/^https:\/\/(www\.)?/, '').split('/')[0]), h('span', null, s.jenis === 'resmi' ? 'Halaman resmi promo' : 'Artikel rangkuman promo')),
+      chev())))));
+  body.append(h('p', { class: 'foot-note' }, 'Dirangkum otomatis oleh Claude' + (p.dicek ? ', dicek ' + fmtWaktu(p.dicek) + ' WIB' : '') + '.', h('br'),
+    'Syarat bisa berubah, cek lagi di kasir atau aplikasinya.'));
+
+  const foot = $('#screen-foot');
+  const ada = sudahSimpan(p.id);
+  foot.replaceChildren(
+    h('button', { class: 'btn ' + (ada ? 'save-on' : 'ghost'), onclick: () => toggleSimpan(p) }, ada ? 'Tersimpan' : 'Simpan'),
+    h('a', { class: 'btn primary', href: p.sumber[0].url, target: '_blank', rel: 'noopener noreferrer' }, 'Buka sumber'));
+  foot.hidden = false;
+}
+
 /* ---------- layar detail saham ---------- */
 function openDetail(kode) {
+  S.promoDetail = null;
   S.detail = kode;
   renderDetail();
   $('#screen-body').scrollTop = 0;
@@ -727,6 +988,7 @@ function closeDetail() {
   $('#screen').classList.remove('open');
   $('#screen').style.transform = '';
   S.detail = null;
+  S.promoDetail = null;
 }
 
 function renderDetail() {
@@ -1274,6 +1536,9 @@ function init() {
   $('#btn-refresh').addEventListener('click', () => load(true));
   $('#btn-settings').addEventListener('click', openSettings);
   $('#screen-back').addEventListener('click', closeDetail);
+  $('#btn-beranda').addEventListener('click', () => switchSpace('beranda'));
+  document.querySelectorAll('#space-seg button').forEach((b) => b.addEventListener('click', () => switchSpace(b.dataset.space)));
+  switchSpace('beranda');
   $('#scrim').addEventListener('click', closeSheet);
   $('#sheet-done').addEventListener('click', closeSheet);
   setupGestures();
@@ -1281,7 +1546,7 @@ function init() {
   // tampilkan cache dulu supaya app langsung terisi, lalu ambil data baru
   const mulai = async () => {
     const c = store.get(KEY.cache), f = store.get(KEY.feed);
-    if (!cfg.demo && cfg.token && c && c.repo === cfg.repo && c.raw) { S.raw = c.raw; S.src = 'cache'; S.fetchedAt = c.fetchedAt; S.locked = false; S.portoAda = true; }
+    if (!cfg.demo && cfg.token && c && c.repo === cfg.repo && c.raw) { S.raw = c.raw; S.promo = c.promo || null; S.src = 'cache'; S.fetchedAt = c.fetchedAt; S.locked = false; S.portoAda = true; }
     else if (!cfg.demo && !cfg.token && f && f.feed) { try { await pakaiFeed(f.feed); S.src = 'cache'; S.fetchedAt = f.fetchedAt; } catch (e) { S.raw = null; } }
     derive();
     renderAll();

@@ -64,3 +64,12 @@ dan membaca repo langsung tanpa menunggu feed. Tidak perlu untuk pemakaian biasa
 - Kunci porto lagi: Pengaturan → Portofolio → Kunci lagi. Ganti PIN: ubah secret `PORTO_PIN`; perangkat akan diminta PIN baru.
 - Tanpa internet, app menampilkan data terakhir yang tersimpan (tanda "Offline").
 - Hasil screening teknikal, bukan nasihat keuangan. Selalu pakai stop loss.
+
+## Promo F&B (v1.3)
+Saat app dibuka, **Beranda** menampilkan dua pilihan: **Investasi** (isi app sebelumnya: Ringkasan, Kandidat, Porto, Emas, Berita) dan **Promo**.
+Tombol **Investasi | Promo** di atas untuk pindah, ikon kotak di kiri atas untuk kembali ke Beranda.
+
+- Promo dirangkum jadwal Claude setiap pagi ke `data/promo.json` di repo `swing-trade`, lalu ikut terkirim lewat `feed.json` (tanpa PIN, tidak ada data pribadi).
+- Tab **Hari ini**: promo yang berlaku hari ini, urut diskon terbesar, dengan filter kategori. **Minggu ini**: pilih tanggal 7 hari ke depan. **Tersimpan**: promo yang kamu simpan di perangkat ini.
+- Promo tanpa link sumber atau yang sudah lewat tanggalnya dibuang otomatis. Syarat bisa berubah, cek lagi sebelum bayar.
+- Logo merchant dimuat dari situs merchant; kalau gagal, tampil inisial.
