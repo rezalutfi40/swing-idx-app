@@ -1,28 +1,63 @@
 {
  "alfamart.co.id": {
   "at": "2026-11-28",
-  "px": 32,
-  "src": "https://unavatar.io/alfamart.co.id?fallback=false"
+  "px": 128,
+  "src": "https://icon.horse/icon/alfamart.co.id"
  },
  "bakmigm.com": {
   "at": "2026-11-28",
-  "px": 32,
-  "src": "https://www.bakmigm.com/cfind/thumbs/images/thumb_32_32_contain_logo.png"
+  "px": 128,
+  "src": "https://icon.horse/icon/bakmigm.com"
+ },
+ "baskinrobbins.co.id": {
+  "at": "2026-11-28",
+  "px": 128,
+  "src": "https://icon.horse/icon/baskinrobbins.co.id"
  },
  "burgerbangorindonesia.com": {
   "at": "2026-11-28",
   "px": 128,
   "src": "https://burgerbangorindonesia.com/favicon.ico"
  },
+ "coffeebean.co.id": {
+  "at": "2026-11-28",
+  "px": 128,
+  "src": "https://icon.horse/icon/coffeebean.co.id"
+ },
+ "gokanaresto.com": {
+  "at": "2026-11-28",
+  "px": 128,
+  "src": "https://icon.horse/icon/gokanaresto.com"
+ },
+ "hokben.co.id": {
+  "at": "2026-11-28",
+  "px": 128,
+  "src": "https://icon.horse/icon/hokben.co.id"
+ },
+ "ig-emados.shawarma": {
+  "at": "2026-11-28",
+  "px": 128,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/18/43/e6/1843e65b-aefc-5069-9fcd-543db6e5aabf/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
+ },
+ "indomaret.co.id": {
+  "at": "2026-11-28",
+  "px": 48,
+  "src": "https://icon.horse/icon/indomaret.co.id"
+ },
  "jco.co.id": {
   "at": "2026-11-28",
   "px": 128,
   "src": "https://jcodonuts.com/assets/img/logo/apple-touch-icon.png"
  },
+ "jiwagroup.com": {
+  "at": "2026-11-28",
+  "px": 128,
+  "src": "https://icon.horse/icon/jiwagroup.com"
+ },
  "misterdonut.jp": {
   "at": "2026-11-28",
-  "px": 32,
-  "src": "https://unavatar.io/misterdonut.jp?fallback=false"
+  "px": 128,
+  "src": "https://icon.horse/icon/misterdonut.jp"
  },
  "pizzahut.co.id": {
   "at": "2026-11-28",
@@ -36,8 +71,8 @@
  },
  "starbucks.co.id": {
   "at": "2026-11-28",
-  "px": 48,
-  "src": "https://www.starbucks.co.id/favicon.png"
+  "px": 128,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/dc/60/78/dc60780f-53e6-1a75-1be5-466dc75fffdd/AppIcon-0-0-1x_U007emarketing-0-11-0-P3-85-220.png/512x512bb.jpg"
  },
  "subway.co.id": {
   "at": "2026-11-28",
@@ -46,7 +81,7 @@
  },
  "yoshinoya.co.id": {
   "at": "2026-11-28",
-  "px": 64,
-  "src": "https://unavatar.io/yoshinoya.co.id?fallback=false"
+  "px": 128,
+  "src": "https://icon.horse/icon/yoshinoya.co.id"
  }
 }
