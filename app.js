@@ -5,10 +5,10 @@
  * Transaksi tetap dicatat lewat bot Telegram: app menyusun perintahnya, lalu membuka Telegram. */
 'use strict';
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const FEE_BELI = 0.0015, FEE_JUAL = 0.0025, LEMBAR = 100, PERINGATAN_DEKAT_SL = 0.02, TIME_STOP_HARI = 35;
 const DEF_CFG = { repo: 'rezalutfi40/swing-trade', branch: 'main', token: '', bot: '', theme: 'light', demo: false };
-const KEY = { cfg: 'swingidx.cfg', cache: 'swingidx.cache', feed: 'swingidx.feed', kunci: 'swingidx.kunci', simpan: 'swingidx.promoSimpan' };
+const KEY = { cfg: 'swingidx.cfg', cache: 'swingidx.cache', feed: 'swingidx.feed', kunci: 'swingidx.kunci', simpan: 'swingidx.promoSimpan', pantau: 'swingidx.pantauLokal' };
 
 /* ---------- penyimpanan ---------- */
 const store = {
@@ -105,6 +105,8 @@ const parseNum = (s) => {
 const IC = {
   chev: '<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/>',
+  mata: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="2"/>',
+  cek: '<path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
 };
 const chev = () => sv('svg', { class: 'chev', viewBox: '0 0 24 24', svg: IC.chev });
 
@@ -309,7 +311,7 @@ function derive() {
   const urut = { tinggi: 0, sedang: 1, rendah: 2 };
   const berita = ((S.raw.berita && S.raw.berita.alert) || []).map((a) => ({
     waktu: String(a.waktu || ''), sentimen: String(a.sentimen || 'netral'), dampak: String(a.dampak || ''),
-    kategori: String(a.kategori || ''), terkait: String(a.terkait || ''), judul: String(a.judul || ''),
+    kategori: String(a.kategori || ''), jenis: String(a.jenis || ''), terkait: String(a.terkait || ''), judul: String(a.judul || ''),
     ringkasan: String(a.ringkasan || ''), sumber: String(a.sumber || ''),
     url: /^https:\/\//.test(a.url || '') ? a.url : '',
     kode: (Array.isArray(a.kode) ? a.kode : String(a.kode || '').split(',')).map((x) => x.trim().toUpperCase()).filter(Boolean),
@@ -321,9 +323,14 @@ function derive() {
   const level = {};
   for (const k of kandidat) level[k.kode] = { entry_bawah: k.entry_bawah, entry_atas: k.entry_atas, sl: k.sl, tp1: k.tp1, tp2: k.tp2 };
   for (const p of posisi) level[p.kode] = Object.assign({}, level[p.kode] || {}, { sl: p.sl, tp1: p.tp, avg: p.avg });
+  const pantau = derivePantau(L);
+  for (const x of pantau) {
+    if (!level[x.kode] && (num(x.sl) != null || num(x.tp1) != null)) level[x.kode] = { sl: x.sl, tp1: x.tp1, tp2: x.tp2 };
+    if (harga[x.kode] == null && num(x.harga) != null) harga[x.kode] = x.harga;
+  }
 
   D = {
-    locked: S.locked, L, kandidat, posisi, grafik, level, harga, berita, negTinggi,
+    locked: S.locked, L, kandidat, posisi, pantau, grafik, level, harga, berita, negTinggi, pasar: L.pasar || null,
     ringkasan: { modal_awal: modalAwal, kas, nilai_saham: nilaiSaham, ekuitas, pl_total: plTotal,
       pl_total_pct: modalAwal ? (plTotal / modalAwal) * 100 : 0, terealisasi, belumDinilai },
     emas: L.emas || null,
@@ -336,8 +343,253 @@ function derive() {
   };
 }
 
+/* ---------- Pantau: saham yang kamu klik untuk dipantau (pasangan swing/pantau.py) ---------- */
+const ST_PANTAU = { layak: ['Layak dipantau', 'up'], waspada: ['Waspada', 'warn'], tidak: ['Tidak layak lagi', 'down'], menunggu: ['Menunggu acuan', ''] };
+const SESI_NAMA = { I: 'Sesi I', II: 'Sesi II', luar: 'di luar jam bursa' };
+const ACUAN_NAMA = { tutup_sesi1: 'penutupan sesi I', tutup_hari: 'penutupan hari' };
+const JENIS_BERITA = { aksi_korporasi: 'Aksi korporasi', dividen: 'Dividen', kinerja: 'Kinerja keuangan', pemegang_saham: 'Pemegang saham',
+  status_bursa: 'Status bursa & indeks', operasional: 'Operasional & kontrak', hukum_utang: 'Hukum & utang', analis: 'Rekomendasi analis' };
+
+/** Waktu sekarang di WIB, format ISO menit: 2026-11-30T10:42+07:00 */
+function isoWIB(d = new Date()) {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d);
+  const g = (t) => (p.find((x) => x.type === t) || {}).value;
+  return `${g('year')}-${g('month')}-${g('day')}T${g('hour')}:${g('minute')}+07:00`;
+}
+/** Sama dengan pantau.sesi_klik di bot (tanpa daftar libur). */
+function sesiKlik(iso) {
+  const tgl = iso.slice(0, 10), jm = keMenit(iso.slice(11, 16));
+  const hari = new Date(tgl + 'T00:00:00Z').getUTCDay();
+  const berikut = () => { let t = tambahHari(tgl, 1); while ([0, 6].includes(new Date(t + 'T00:00:00Z').getUTCDay())) t = tambahHari(t, 1); return t; };
+  if (hari >= 1 && hari <= 5) {
+    if (jm < keMenit(hari === 5 ? '11:30' : '12:00')) return { sesi: 'I', tgl, jenis: 'tutup_sesi1' };
+    if (jm < keMenit('16:15')) return { sesi: 'II', tgl, jenis: 'tutup_hari' };
+  }
+  return { sesi: 'luar', tgl: berikut(), jenis: 'tutup_sesi1' };
+}
+const teksAcuan = (s) => ACUAN_NAMA[s.jenis || s.acuan_jenis] + ' ' + fmtTgl(s.tgl || s.acuan_tanggal, { year: undefined });
+
+function pantauLokal() { return store.get(KEY.pantau, []); }
+/** Gabungkan daftar dari bot dengan klik di perangkat ini yang belum diproses bot. */
+function derivePantau(L) {
+  const bot = (L.pantau || []).map((x) => Object.assign({}, x, { pending: null }));
+  const ada = new Set(bot.map((x) => x.kode));
+  const batas = Date.now() - 3 * 864e5;
+  const lokal = pantauLokal().filter((q) => {
+    const t = tglISO(q.klik);
+    if (!t || t < batas) return false;
+    return q.aksi === 'tambah' ? !ada.has(q.kode) : ada.has(q.kode);
+  });
+  store.set(KEY.pantau, lokal);
+  for (const q of lokal) {
+    if (q.aksi === 'tambah') {
+      const s = sesiKlik(q.klik);
+      bot.push({ kode: q.kode, klik: q.klik, sesi: s.sesi, acuan_tanggal: s.tgl, acuan_jenis: s.jenis, sumber: q.sumber, status: 'menunggu', pending: 'tambah',
+        ket: q.kirim === 'telegram' ? 'Menunggu bot membaca perintah Telegram-mu (jadwal berikutnya).' : 'Bot sedang mencatat, muncul ±2 menit lagi.' });
+    } else { const x = bot.find((y) => y.kode === q.kode); if (x) x.pending = 'lepas'; }
+  }
+  const rank = { tidak: 0, waspada: 1, layak: 2, menunggu: 3 };
+  return bot.sort((a, b) => (rank[a.status] ?? 4) - (rank[b.status] ?? 4) || (b.pct ?? -99) - (a.pct ?? -99));
+}
+const sedangDipantau = (kode) => !!(D && D.pantau.some((x) => x.kode === kode && x.pending !== 'lepas'));
+
+function chipPantau(x) {
+  if (x.pending === 'lepas') return h('span', { class: 'chip' }, 'Dilepas…');
+  if (x.pending === 'tambah') return h('span', { class: 'chip gold' }, 'Dicatat…');
+  const [t, c] = ST_PANTAU[x.status] || [x.status_teks || x.status || '–', ''];
+  return h('span', { class: 'chip ' + c }, t);
+}
+function teksSejak(x) {
+  const bagian = ['Dipantau ' + fmtWaktu(x.klik, { weekday: 'short', day: 'numeric', month: 'numeric', hour: undefined, minute: undefined }),
+    SESI_NAMA[x.sesi] || ''];
+  if (x.hari_bursa != null) bagian.push('hari ke-' + (x.hari_bursa + 1));
+  return bagian.filter(Boolean).join(' · ');
+}
+function sparkPantau(x, w = 96, hgt = 36) {
+  const seri = (x.seri || []).map((d) => d.c).filter((v) => num(v) != null);
+  if (seri.length < 2 || num(x.acuan) == null) return null;
+  const vals = seri.concat([x.acuan]);
+  const lo = Math.min(...vals), hi = Math.max(...vals), r = hi - lo || 1;
+  const y = (v) => (hgt - 4 - ((v - lo) / r) * (hgt - 8)).toFixed(1);
+  const pts = seri.map((v, i) => ((i * w) / (seri.length - 1)).toFixed(1) + ',' + y(v)).join(' ');
+  const col = seri[seri.length - 1] >= x.acuan ? 'var(--up)' : 'var(--down)';
+  return sv('svg', { class: 'spark', viewBox: `0 0 ${w} ${hgt}`, width: w, height: hgt, role: 'img', 'aria-label': 'Pergerakan ' + x.kode + ' sejak dipantau ' + pct(x.pct, 1) },
+    sv('line', { x1: 0, x2: w, y1: y(x.acuan), y2: y(x.acuan), stroke: 'var(--fg-3)', 'stroke-width': 1, 'stroke-dasharray': '3 3' }),
+    sv('polyline', { points: pts, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+}
+
+function kartuPantau(x) {
+  const t = tone(x.pct);
+  const adaAcuan = num(x.acuan) != null && x.pct != null;
+  return h('div', { class: 'card tap pantau' + (x.pending === 'lepas' ? ' redup' : ''), onclick: () => openDetail(x.kode) },
+    h('div', { class: 'row', style: 'gap:8px' }, h('span', { class: 'kode' }, x.kode),
+      x.syariah ? h('span', { class: 'chip up' }, 'Syariah') : null,
+      h('span', { class: 'chip' }, x.sumber === 'kandidat' ? 'dari Kandidat' : 'manual'),
+      h('span', { style: 'margin-left:auto' }, chipPantau(x))),
+    h('div', { class: 'cap', style: 'margin-top:4px' }, teksSejak(x)),
+    adaAcuan ? h('div', { class: 'row', style: 'margin-top:10px;align-items:flex-end' },
+      h('div', null, h('div', { class: 'cap' }, 'acuan ' + nf(x.acuan) + ' → kini'), h('div', { class: 'p-now' }, nf(x.harga))),
+      h('div', { class: 'grow' }, h('div', { class: 'p-pct ' + t }, pct(x.pct, 1)), h('div', { class: 'cap' }, (x.rp_lot >= 0 ? '+' : '−') + 'Rp ' + nf(Math.abs(x.rp_lot || 0)) + '/lot')),
+      sparkPantau(x))
+      : h('div', { class: 'cap', style: 'margin-top:10px' }, 'Harga acuan: ' + teksAcuan(x) + (x.acuan_perkiraan ? ' (perkiraan)' : '')),
+    x.ket ? h('div', { class: 'p-ket' }, x.ket) : null);
+}
+
+function ringkasPantau() {
+  const ada = D.pantau.filter((x) => x.pct != null);
+  const rata = ada.length ? ada.reduce((a, x) => a + x.pct, 0) / ada.length : null;
+  const n = (s) => D.pantau.filter((x) => x.status === s).length;
+  return h('div', { class: 'card' }, h('div', { class: 'kv', style: 'margin-top:0' },
+    h('div', null, h('div', { class: 'v ' + tone(rata) }, rata == null ? '–' : pct(rata, 1)), h('div', { class: 'k' }, 'Rata-rata sejak dipantau')),
+    h('div', null, h('div', { class: 'v up' }, nf(n('layak'))), h('div', { class: 'k' }, 'Layak dipantau')),
+    h('div', null, h('div', { class: 'v ' + (n('tidak') ? 'down' : n('waspada') ? 'warn' : '') }, nf(n('waspada') + n('tidak'))), h('div', { class: 'k' }, n('waspada') + ' waspada · ' + n('tidak') + ' tidak layak'))));
+}
+
+function renderPantau(el) {
+  if (!D) return noData(el, 'Pantau');
+  el.replaceChildren(...pageHead('Pantau'));
+  el.append(h('p', { class: 'muted', style: 'margin:-8px 4px 14px;font-size:14px' },
+    'Saham yang kamu klik Pantau. Claude menilai ulang & menarik beritanya tiap laporan, walau sudah keluar dari kandidat.'));
+  if (!D.pantau.length) {
+    el.append(h('div', { class: 'card empty' }, h('div', { class: 'em' }, '👁️'), h('b', null, 'Belum ada saham dipantau'),
+      'Ketuk Pantau di kartu kandidat atau di halaman detail saham. Harga saat kamu klik jadi titik awal hitungan.',
+      h('div', { class: 'btn-row' }, h('button', { class: 'btn primary small', onclick: () => switchTab('kandidat') }, 'Lihat kandidat'))));
+  } else {
+    el.append(ringkasPantau());
+    const F = [['semua', 'Semua'], ['layak', 'Layak'], ['waspada', 'Waspada'], ['tidak', 'Tidak layak']];
+    const f = S.pantauF || 'semua';
+    el.append(h('div', { class: 'chips', style: 'margin-top:14px' }, F.map(([k, t]) => {
+      const n = k === 'semua' ? D.pantau.length : D.pantau.filter((x) => x.status === k).length;
+      return h('button', { class: f === k ? 'on' : '', onclick: () => { S.pantauF = k; renderPantau(el); } }, t + ' ' + n);
+    })));
+    const rows = D.pantau.filter((x) => f === 'semua' || x.status === f);
+    el.append(...(rows.length ? rows.map(kartuPantau) : [h('div', { class: 'card empty', style: 'padding:22px' }, 'Tidak ada saham di saringan ini.')]));
+  }
+  el.append(h('button', { class: 'btn ghost', style: 'width:100%;margin-top:16px', onclick: openAturanPantau }, 'Cara harga acuan dicatat'));
+  el.append(h('p', { class: 'foot-note' }, 'Bukan nasihat keuangan. Status dihitung dari tren mingguan, MA harian, stop loss & berita.'));
+}
+
+function openAturanPantau() {
+  const baris = (a, b, c) => h('div', { class: 'list-item', style: 'cursor:default;align-items:flex-start' },
+    h('div', { class: 'grow' }, h('div', { style: 'font-weight:600' }, a), h('div', null, 'Acuan: ' + b), h('div', { class: 'cap' }, c)));
+  openSheet('Cara harga acuan dicatat', [
+    h('p', { class: 'group-note', style: 'margin-top:4px' }, 'Waktu klik dicatat sampai menit. Harga acuan diambil dari sesi yang sama supaya titik awal dekat dengan harga saat kamu memutuskan.'),
+    h('div', { class: 'list' },
+      baris('Klik sebelum 09.00 atau saat Sesi I', 'harga penutupan Sesi I hari itu', 'Sen–Kam 09.00–12.00, Jumat 09.00–11.30'),
+      baris('Klik saat istirahat siang atau Sesi II', 'harga penutupan hari itu', 'Sesi II Sen–Kam 13.30–15.50, Jumat 14.00–15.50'),
+      baris('Klik setelah bursa tutup, akhir pekan, atau libur', 'harga penutupan Sesi I hari bursa berikutnya', 'Contoh: Sabtu malam → Senin pukul 12.00')),
+    h('div', { class: 'group-cap' }, 'Arti status'),
+    h('div', { class: 'list' },
+      baris('Layak dipantau', 'tren mingguan naik/pulih, di atas MA20 harian & SL', 'Tanpa berita negatif berdampak tinggi.'),
+      baris('Waspada', 'tutup di bawah MA20 harian, dekat target, berita negatif, atau 5 minggu tanpa kemajuan', 'Cek ulang sebelum memutuskan.'),
+      baris('Tidak layak lagi', 'tembus SL atau MA50 harian, tren mingguan berbalik turun, atau berita negatif berdampak tinggi', 'Sebaiknya berhenti dipantau.'))]);
+}
+
+/** Kirim klik Pantau / Berhenti pantau ke bot: langsung lewat GitHub (token) atau lewat perintah Telegram. */
+async function kirimPantau(aksi, kode) {
+  const klik = isoWIB(), s = sesiKlik(klik);
+  const sumber = D && D.kandidat.some((k) => k.kode === kode) ? 'kandidat' : 'manual';
+  const catat = (kirim) => {
+    const l = pantauLokal().filter((q) => q.kode !== kode);
+    l.push({ aksi, kode, klik, sumber, kirim });
+    store.set(KEY.pantau, l);
+    derive(); renderAll();
+  };
+  const pesanOk = aksi === 'tambah' ? `${kode} dipantau · ${SESI_NAMA[s.sesi]}. Acuan: ${teksAcuan(s)}.` : `${kode} dilepas dari Pantau.`;
+  if (cfg.demo || S.src === 'demo') { toast('Mode demo: klik tidak dikirim ke bot.'); return; }
+  if (cfg.token) {
+    try {
+      const cmd = aksi === 'tambah' ? `/pantau ${kode} ${klik}` : `/lepas ${kode}`;
+      const r = await fetch(`https://api.github.com/repos/${cfg.repo}/actions/workflows/swing.yml/dispatches`, {
+        method: 'POST', headers: { Authorization: 'Bearer ' + cfg.token.trim(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ref: cfg.branch || 'main', inputs: { slot: 'cek', perintah: cmd } }) });
+      if (r.status === 204) {
+        catat('app'); toast(pesanOk, 3800);
+        setTimeout(() => load(), 120000); setTimeout(() => load(), 240000);
+        return;
+      }
+      toast(r.status === 403 || r.status === 404 ? 'Token belum punya izin Actions: Read and write. Kirim lewat Telegram.' : 'GitHub menjawab HTTP ' + r.status + '. Kirim lewat Telegram.', 4200);
+    } catch (e) { toast('Tidak bisa terhubung ke GitHub. Kirim lewat Telegram.', 3500); }
+  }
+  const cmd = aksi === 'tambah' ? `/pantau ${kode}` : `/lepas ${kode}`;
+  openSheet(aksi === 'tambah' ? 'Pantau ' + kode : 'Berhenti pantau ' + kode, [
+    h('p', { class: 'group-note', style: 'margin-top:4px' }, aksi === 'tambah'
+      ? 'Kirim perintah ini ke bot sekarang. Waktu kirim pesan dipakai sebagai waktu klik (' + SESI_NAMA[s.sesi] + ', acuan ' + teksAcuan(s) + ').'
+      : 'Kirim perintah ini ke bot untuk mengeluarkan ' + kode + ' dari Pantau.'),
+    h('div', { class: 'cmd' }, cmd),
+    h('div', { class: 'btn-row', style: 'margin-top:16px' }, h('button', { class: 'btn primary', onclick: async () => {
+      await salin(cmd); catat('telegram'); closeSheet(); toast('Perintah disalin. Tempel & kirim di chat bot.'); setTimeout(bukaTelegram, 300); } }, 'Salin & buka Telegram')),
+    h('p', { class: 'group-note' }, 'Ingin langsung tercatat tanpa Telegram? Isi token GitHub (Actions: Read and write) di Pengaturan → Lanjutan.')]);
+}
+
+function tombolPantau(kode, kecil) {
+  const on = sedangDipantau(kode);
+  return h('button', { class: 'btn-pantau' + (on ? ' on' : '') + (kecil ? ' kecil' : ''), 'aria-pressed': String(on),
+    onclick: (ev) => { ev.stopPropagation(); kirimPantau(on ? 'lepas' : 'tambah', kode); } },
+  sv('svg', { viewBox: '0 0 24 24', width: 16, height: 16, 'aria-hidden': 'true', svg: on ? IC.cek : IC.mata }), on ? 'Dipantau' : 'Pantau');
+}
+
+/** Grafik garis sejak dipantau, dengan garis acuan, SL & TP1. */
+function grafikPantau(box, x) {
+  box.replaceChildren();
+  const seri = (x.seri || []).filter((d) => num(d.c) != null);
+  if (seri.length < 2) { box.append(h('div', { class: 'cap', style: 'padding:16px 0' }, 'Grafik muncul setelah ada 2 hari data sejak dipantau.')); return; }
+  const W = Math.max(280, box.clientWidth || 320), H = 150, padR = 64;
+  const lv = [['TP1', x.tp1, 'var(--up)'], ['Acuan', x.acuan, 'var(--fg-2)'], ['SL', x.sl, 'var(--down)']].filter((l) => num(l[1]) != null);
+  const vals = seri.map((d) => d.c).concat(lv.map((l) => l[1]));
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pd = (hi - lo) * 0.08 || 1; lo -= pd; hi += pd;
+  const y = (v) => 4 + ((hi - v) / (hi - lo)) * (H - 22);
+  const xx = (i) => (i / (seri.length - 1)) * (W - padR);
+  const col = seri[seri.length - 1].c >= x.acuan ? 'var(--up)' : 'var(--down)';
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Harga ' + x.kode + ' sejak dipantau' });
+  for (const [n, v, c] of lv) {
+    svg.append(sv('line', { x1: 0, x2: W - padR, y1: y(v), y2: y(v), stroke: c, 'stroke-dasharray': '4 3', 'stroke-width': 1 }));
+    svg.append(sv('text', { x: W - padR + 6, y: y(v) + 3.5, style: 'fill:' + c }, n + ' ' + nf(v)));
+  }
+  svg.append(sv('polyline', { points: seri.map((d, i) => xx(i).toFixed(1) + ',' + y(d.c).toFixed(1)).join(' '), fill: 'none', stroke: col, 'stroke-width': 2.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+  svg.append(sv('circle', { cx: 0, cy: y(seri[0].c), r: 4, fill: 'var(--card)', stroke: 'var(--gold)', 'stroke-width': 2 }));
+  svg.append(sv('text', { x: 0, y: H - 4 }, fmtTgl(seri[0].t, { year: undefined })));
+  svg.append(sv('text', { x: W - padR, y: H - 4, 'text-anchor': 'end' }, fmtTgl(seri[seri.length - 1].t, { year: undefined })));
+  box.append(svg);
+}
+
+function bagianPantauDetail(body, x) {
+  const adaAcuan = num(x.acuan) != null && x.pct != null;
+  const box = h('div', { class: 'chart', style: 'margin-top:12px' });
+  body.append(section('Sejak dipantau', null, null, h('div', { class: 'card' },
+    h('div', { class: 'row' }, h('div', { class: 'grow' },
+      h('div', { class: 'p-pct big ' + tone(x.pct) }, adaAcuan ? pct(x.pct, 1) : '–'),
+      h('div', { class: 'cap' }, adaAcuan ? nf(x.acuan) + ' → ' + nf(x.harga) + ' · ' + (x.rp_lot >= 0 ? '+' : '−') + 'Rp ' + nf(Math.abs(x.rp_lot || 0)) + '/lot' : 'Harga acuan: ' + teksAcuan(x))),
+    chipPantau(x)),
+    adaAcuan ? box : null,
+    h('div', { class: 'kv' },
+      h('div', null, h('div', { class: 'v' }, fmtWaktu(x.klik, { day: 'numeric', month: 'numeric' })), h('div', { class: 'k' }, 'Diklik pantau')),
+      h('div', null, h('div', { class: 'v' }, SESI_NAMA[x.sesi] || '–'), h('div', { class: 'k' }, 'Sesi bursa')),
+      h('div', null, h('div', { class: 'v' }, adaAcuan ? nf(x.acuan) : '–'), h('div', { class: 'k' }, (ACUAN_NAMA[x.acuan_jenis] || 'acuan') + (x.acuan_perkiraan ? ' (perkiraan)' : ''))),
+      h('div', null, h('div', { class: 'v down' }, num(x.sl) != null ? nf(x.sl) : '–'), h('div', { class: 'k' }, 'Stop loss')),
+      h('div', null, h('div', { class: 'v up' }, num(x.tp1) != null ? nf(x.tp1) : '–'), h('div', { class: 'k' }, 'Target 1')),
+      h('div', null, h('div', { class: 'v' }, x.hari_bursa != null ? (x.hari_bursa + 1) + ' hari' : '–'), h('div', { class: 'k' }, 'Dipantau'))),
+    h('button', { class: 'link', style: 'margin-top:12px;color:var(--gold);font-size:15px', onclick: openAturanPantau }, 'Cara harga acuan dicatat ›'))));
+  if (adaAcuan) requestAnimationFrame(() => grafikPantau(box, x));
+  if (x.alasan && x.alasan.length) {
+    const st = ST_PANTAU[x.status] || ['', ''];
+    body.append(section('Analisa Claude', null, null, h('div', { class: 'card', style: 'padding:12px 16px' },
+      h('div', { class: 'kode ' + st[1], style: 'font-size:16px;margin-bottom:4px' }, x.status === 'layak' ? 'Masih worth it dipantau' : st[0]),
+      h('ul', { class: 'reasons' }, x.alasan.map((a) => {
+        const m = a.slice(0, 1), cls = m === '✓' ? 'ok' : m === '✗' ? 'no' : 'warn';
+        return h('li', null, h('span', { class: 'mk ' + cls }, m === '!' ? '!' : m), h('span', null, a.replace(/^[✓✗!]\s*/, '')));
+      })),
+      D.L.diperbarui ? h('div', { class: 'cap', style: 'margin-top:6px' }, 'Dicek ' + fmtWaktu(D.L.diperbarui) + ' WIB') : null)));
+  }
+  if (x.riwayat && x.riwayat.length) {
+    body.append(section('Riwayat status', null, null, h('div', { class: 'list' }, x.riwayat.slice(-8).reverse().map((r) =>
+      h('div', { class: 'list-item', style: 'cursor:default' }, h('div', { class: 'grow' }, fmtTgl(r.tgl, { weekday: 'short', year: undefined })),
+        h('span', { class: 'cap' }, (ST_PANTAU[r.status] || [r.status])[0]), h('div', { class: 'right' }, h('div', { class: 'v ' + tone(r.pct) }, pct(r.pct, 1))))))));
+  }
+}
+
 /* ---------- kerangka & navigasi ---------- */
-const PAGES = { beranda: renderBeranda, home: renderHome, kandidat: renderKandidat, porto: renderPorto, emas: renderEmas, berita: renderBerita,
+const PAGES = { beranda: renderBeranda, home: renderHome, kandidat: renderKandidat, pantau: renderPantau, emas: renderEmas, berita: renderBerita,
   promo: renderPromo, minggu: renderMinggu, simpan: renderSimpan, kantor: renderKantor, rute: renderRute };
 const TAB_PROMO = ['promo', 'minggu', 'simpan'];
 const TAB_KANTOR = ['kantor', 'rute'];
@@ -478,13 +730,15 @@ function miniKandidat(k) {
 function kartuKandidat(k) {
   return h('div', { class: 'card tap', onclick: () => openDetail(k.kode) },
     h('div', { class: 'row' }, scoreRing(k.skor),
-      h('div', { class: 'grow' }, h('div', { class: 'kode' }, k.kode), h('div', { class: 'cap' }, k.setup)), chipSiap(k)),
+      h('div', { class: 'grow' }, h('div', { class: 'kode' }, k.kode, k.syariah ? h('span', { class: 'chip up', style: 'margin-left:6px;vertical-align:2px' }, 'Syariah') : null),
+        h('div', { class: 'cap' }, k.setup)), tombolPantau(k.kode, true)),
     rangeKandidat(k),
     h('div', { class: 'kv' },
       h('div', null, h('div', { class: 'v' }, nf(k.harga)), h('div', { class: 'k' }, 'Harga terakhir')),
       h('div', null, h('div', { class: 'v' }, nf(k.rr, 1)), h('div', { class: 'k' }, 'Risk : reward')),
       k.lot != null ? h('div', null, h('div', { class: 'v' }, nf(k.lot) + ' lot'), h('div', { class: 'k' }, 'Risiko ' + rpK(k.risiko_rp)))
-        : h('div', null, h('div', { class: 'v' }, nf(k.skor)), h('div', { class: 'k' }, 'Skor'))));
+        : h('div', null, h('div', { class: 'v' }, nf(k.skor)), h('div', { class: 'k' }, 'Skor'))),
+    h('div', { class: 'row', style: 'margin-top:12px;gap:6px;flex-wrap:wrap' }, chipSiap(k), k.status_entry ? h('span', { class: 'cap' }, k.status_entry.replace(/^[✅⏳]\s*/u, '')) : null));
 }
 
 function itemPosisi(p) {
@@ -510,7 +764,7 @@ function kartuBerita(b) {
     href: b.url || null, target: b.url ? '_blank' : null, rel: b.url ? 'noopener noreferrer' : null, style: 'display:block' },
   h('div', { class: 'news-meta' }, h('span', { class: 'chip ' + ikon[1] }, ikon[0]),
     b.dampak ? h('span', { class: 'chip' + (b.dampak === 'tinggi' ? ' warn' : '') }, 'dampak ' + b.dampak) : null,
-    b.kategori ? h('span', { class: 'chip' }, b.kategori) : null,
+    JENIS_BERITA[b.jenis] ? h('span', { class: 'chip gold-t' }, JENIS_BERITA[b.jenis]) : b.kategori ? h('span', { class: 'chip' }, b.kategori) : null,
     b.kode.slice(0, 4).map((k) => h('span', { class: 'chip gold' }, k)),
     b.kode.length > 4 ? h('span', { class: 'chip' }, '+' + (b.kode.length - 4)) : null),
   h('div', { class: 'news-title' }, b.judul),
@@ -549,22 +803,36 @@ function heroPorto() {
       h('div', { class: 'stat' }, h('div', { class: 'v ' + tone(r.terealisasi) }, rpK(r.terealisasi)), h('div', { class: 'k' }, 'Terealisasi'))));
 }
 
+function heroPasar() {
+  const p = D.pasar;
+  if (!p || !p.status) return null;
+  const st = { bullish: ['▲ Bullish', 'up'], netral: ['● Netral', 'warn'], bearish: ['▼ Bearish', 'down'] }[p.status] || [p.status, ''];
+  return h('div', { class: 'card hero' },
+    h('div', { class: 'label' }, 'Kondisi pasar (IHSG mingguan + berita)'),
+    h('div', { class: 'hero-big ' + st[1] }, st[0]),
+    h('div', { class: 'cap', style: 'font-size:13px;color:var(--fg-2)' }, p.ket || ''),
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('div', { class: 'v' }, nf(p.ihsg)), h('div', { class: 'k' }, 'IHSG')),
+      h('div', { class: 'stat' }, h('div', { class: 'v ' + tone(p.perf_13w) }, p.perf_13w != null ? pct(p.perf_13w * 100, 1) : '–'), h('div', { class: 'k' }, '13 minggu')),
+      h('div', { class: 'stat' }, h('div', { class: 'v' }, p.risiko_per_trade != null ? nf(p.risiko_per_trade * 100, 1) + '%' : '–'), h('div', { class: 'k' }, 'Risiko/trade'))));
+}
+
 function renderHome(el) {
   if (!D) return noData(el, 'Ringkasan');
-  el.replaceChildren(...pageHead('Ringkasan'), D.locked ? kartuKunci('Portofolio terkunci', 'Rekomendasi tetap terbuka untuk siapa saja. Ekuitas & posisimu dibuka dengan PIN, sekali per perangkat.') : heroPorto(), ...banners());
+  el.replaceChildren(...pageHead('Ringkasan'), ...[heroPasar()].filter(Boolean), ...banners());
   if (D.negTinggi > 0) el.append(h('div', { class: 'banner', onclick: () => switchTab('berita') }, h('div', { class: 'ic' }, '!'),
     h('div', null, h('b', null, D.negTinggi + ' berita negatif berdampak tinggi'), h('span', null, 'Baca dulu sebelum masuk posisi baru.'))));
-  if (D.ringkasan.belumDinilai) el.append(h('div', { class: 'banner info', onclick: () => switchTab('porto') }, h('div', { class: 'ic' }, '↻'),
-    h('div', null, h('b', null, 'Transaksi baru sudah dicatat bot'), h('span', null, 'Harga & nilainya ikut diperbarui di laporan berikutnya.'))));
 
   const top = D.kandidat.slice().sort((a, b) => b.skor - a.skor).slice(0, 6);
   el.append(section('Kandidat beli', D.kandidat.length ? 'Semua (' + D.kandidat.length + ')' : null, () => switchTab('kandidat'),
     top.length ? h('div', { class: 'hscroll' }, top.map(miniKandidat))
       : h('div', { class: 'card empty', style: 'padding:22px' }, h('b', null, 'Belum ada kandidat'), 'Tidak ada saham yang lolos kriteria. Tidak masuk juga keputusan yang baik.')));
 
-  if (!D.locked) el.append(section('Posisi terbuka', D.posisi.length ? nf(D.posisi.length) + ' dari ' + D.maks : null, () => switchTab('porto'),
-    D.posisi.length ? h('div', { class: 'list' }, D.posisi.map(itemPosisi))
-      : h('div', { class: 'card empty', style: 'padding:22px' }, h('b', null, 'Belum ada posisi'), 'Catat pembelian dari halaman kandidat atau Porto.')));
+  el.append(section('Pantau', D.pantau.length ? 'Semua (' + D.pantau.length + ')' : null, () => switchTab('pantau'),
+    D.pantau.length ? h('div', { class: 'list' }, D.pantau.slice(0, 5).map((x) =>
+      h('div', { class: 'list-item', onclick: () => openDetail(x.kode) }, h('div', { class: 'grow' }, h('div', { class: 'kode' }, x.kode), h('div', { class: 'cap' }, teksSejak(x))),
+        h('div', { class: 'right' }, h('div', { class: 'v ' + tone(x.pct) }, x.pct != null ? pct(x.pct, 1) : '–'), chipPantau(x)), chev())))
+      : h('div', { class: 'card empty', style: 'padding:22px' }, h('b', null, 'Belum ada saham dipantau'), 'Ketuk Pantau di kartu kandidat untuk mulai melacak.')));
 
   if (D.emas) {
     const e = D.emas;
@@ -577,11 +845,11 @@ function renderHome(el) {
   }
 
   if (D.watchlist.length) {
-    el.append(section('Pantauan', null, null, h('div', { class: 'list' }, D.watchlist.map((w) =>
+    el.append(section('Kandidat pagi', null, null, h('div', { class: 'list' }, D.watchlist.map((w) =>
       h('div', { class: 'list-item', onclick: () => openDetail(w.kode) }, h('div', { class: 'grow' }, h('div', { class: 'kode' }, w.kode), h('div', { class: 'cap' }, w.status)),
         h('div', { class: 'right' }, h('div', { class: 'v' }, nf(w.harga))), chev())))));
   }
-  el.append(h('p', { class: 'foot-note' }, 'Hasil screening teknikal, bukan nasihat keuangan. Selalu pakai stop loss.', h('br'),
+  el.append(h('p', { class: 'foot-note' }, 'Hasil screening teknikal & berita, bukan nasihat keuangan. Selalu pakai stop loss.', h('br'),
     S.fetchedAt ? 'Dimuat ' + fmtWaktu(S.fetchedAt) + ' WIB' : ''));
 }
 
@@ -595,7 +863,7 @@ function renderKandidat(el) {
   if (!D.kandidat.length) {
     el.append(h('div', { class: 'card empty' }, h('div', { class: 'em' }, '🧘'), h('b', null, 'Tidak ada kandidat hari ini'),
       'Tidak ada saham yang lolos kriteria. Tidak masuk juga keputusan yang baik.'));
-    if (D.watchlist.length) el.append(section('Pantauan', null, null, h('div', { class: 'list' }, D.watchlist.map((w) =>
+    if (D.watchlist.length) el.append(section('Kandidat pagi', null, null, h('div', { class: 'list' }, D.watchlist.map((w) =>
       h('div', { class: 'list-item', onclick: () => openDetail(w.kode) }, h('div', { class: 'grow' }, h('div', { class: 'kode' }, w.kode), h('div', { class: 'cap' }, w.status)),
         h('div', { class: 'right' }, h('div', { class: 'v' }, nf(w.harga))), chev())))));
     return;
@@ -1243,6 +1511,7 @@ function renderDetail() {
   const k = D.kandidat.find((x) => x.kode === kode);
   const p = D.posisi.find((x) => x.kode === kode);
   const w = D.watchlist.find((x) => x.kode === kode);
+  const pt = D.pantau.find((x) => x.kode === kode);
   const g = D.grafik[kode] || {};
   const hr = g.harian || [];
   const harga = D.harga[kode] ?? (w && w.harga);
@@ -1252,7 +1521,7 @@ function renderDetail() {
   body.replaceChildren();
 
   body.append(h('div', { class: 'price-head' },
-    h('div', null, h('div', { class: 'label' }, k ? k.setup : p ? 'Di portofolio' : 'Pantauan'), h('div', { class: 'p' }, nf(harga)),
+    h('div', null, h('div', { class: 'label' }, k ? k.setup : pt ? 'Dipantau' : p ? 'Di portofolio' : 'Saham'), h('div', { class: 'p' }, nf(harga)),
       chg != null ? h('div', { class: tone(chg), style: 'font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums' }, pct(chg) + ' hari ini') : null),
     k ? scoreRing(k.skor) : p ? chipStatus(p.status) : null));
 
@@ -1264,6 +1533,8 @@ function renderDetail() {
   const draw = () => candleChart(box, read, legend, g[S.tf] || [], D.level[kode] || {}, (D.maMa[S.tf] || []));
   body.append(h('div', { class: 'card', style: 'padding:12px' }, seg, h('div', { class: 'chart-wrap', style: 'margin-top:10px' }, read, box), legend));
   requestAnimationFrame(draw);
+
+  if (pt) bagianPantauDetail(body, pt);
 
   if (p) {
     body.append(section('Posisimu', null, null, h('div', { class: 'card' },
@@ -1309,18 +1580,13 @@ function renderDetail() {
   if (w && !k && !p) body.append(h('div', { class: 'card', style: 'margin-top:12px' }, h('div', { class: 'label' }, 'Status pantauan'), h('div', { style: 'margin-top:4px;font-weight:600' }, w.status)));
 
   const terkait = D.berita.filter((b) => b.kode.includes(kode));
-  if (terkait.length) body.append(section('Berita terkait', null, null, ...terkait.slice(0, 5).map(kartuBerita)));
+  if (terkait.length) body.append(section('Berita perusahaan', null, null, ...terkait.slice(0, 6).map(kartuBerita)));
+  else if (pt) body.append(section('Berita perusahaan', null, null, h('div', { class: 'card empty', style: 'padding:18px' }, 'Belum ada berita perusahaan yang material. Claude mengecek lagi tiap laporan.')));
 
   const foot = $('#screen-foot');
   foot.replaceChildren();
-  if (p) {
-    foot.append(h('button', { class: 'btn sell', onclick: () => openComposer('jual', { kode, lot: p.lot, harga: p.harga }) }, 'Catat jual'),
-      h('button', { class: 'btn ghost', onclick: () => openComposer('sl', { kode, harga: p.sl }) }, 'Ubah SL/TP'));
-  } else if (k) {
-    foot.append(h('button', { class: 'btn buy', onclick: () => openComposer('beli', { kode, lot: k.lot, harga: Math.min(k.harga, k.entry_atas), sl: k.sl, tp: k.tp1 }) }, 'Catat beli ' + kode));
-  } else if (w) {
-    foot.append(h('button', { class: 'btn ghost', onclick: () => openComposer('beli', { kode, harga: w.harga }) }, 'Catat beli ' + kode));
-  }
+  const on = sedangDipantau(kode);
+  foot.append(h('button', { class: 'btn ' + (on ? 'sell' : 'buy'), onclick: () => kirimPantau(on ? 'lepas' : 'tambah', kode) }, on ? 'Berhenti pantau' : 'Pantau ' + kode));
   foot.hidden = !foot.childElementCount;
 }
 
@@ -1723,7 +1989,7 @@ function openSettings() {
     h('div', { class: 'group-cap' }, 'Tampilan'),
     h('div', { class: 'form-group', style: 'padding:8px' }, tema),
     h('details', { class: 'lanjutan' }, h('summary', { class: 'group-cap', style: 'cursor:pointer' }, 'Lanjutan (opsional) ›'),
-      h('div', { class: 'group-note' }, 'Tidak perlu untuk memakai app. Token GitHub hanya untuk tombol "Proses perintah sekarang" dan membaca repo langsung tanpa menunggu feed.'),
+      h('div', { class: 'group-note' }, 'Token GitHub (Actions: Read and write) membuat tombol Pantau langsung tercatat di bot, tanpa lewat Telegram. Juga untuk membaca repo langsung tanpa menunggu feed.'),
       h('div', { class: 'form-group' }, fRepo.el, fBranch.el, fToken.el),
       h('div', { class: 'btn-row', style: 'margin-top:4px' }, tes), status,
       h('div', { class: 'form-group' }, h('label', { class: 'field' }, h('label', { style: 'width:auto' }, 'Mode demo'), h('span', { class: 'toggle' }, demo, h('span'))))),
