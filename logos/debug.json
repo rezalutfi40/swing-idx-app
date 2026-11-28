@@ -32,6 +32,10 @@
 "Pizza Hut | Pizza_Hut_2025.svg | True"
 ],
 [
+"https://logos.fandom.com/wiki/Pizza_Hut",
+"http 403"
+],
+[
 "== misterdonut.jp",
 "Mister Donut"
 ],
@@ -50,6 +54,10 @@
 [
 "wiki en:misterdonut",
 "Misterdonut | None | False"
+],
+[
+"https://logos.fandom.com/wiki/Mister_Donut",
+"http 403"
 ],
 [
 "https://misterdonut.jp/",
@@ -136,12 +144,16 @@
 "Gokanaresto | None | False"
 ],
 [
-"https://gokanaresto.com/",
-"http 415"
+"https://logos.fandom.com/wiki/Gokana_Ramen_%26_Teppan",
+"http 403"
+],
+[
+"https://logos.fandom.com/wiki/Gokana",
+"http 403"
 ],
 [
 "https://gokanaresto.com/apple-touch-icon.png",
-"http 415"
+"http 404"
 ],
 [
 "https://gokanaresto.com/apple-touch-icon.png",
@@ -174,6 +186,14 @@
 [
 "wiki en:Gyukatsu Nikaido",
 "Gyukatsu Nikaido | None | False"
+],
+[
+"https://logos.fandom.com/wiki/Gyu_Katsu_Nikaido",
+"http 403"
+],
+[
+"https://logos.fandom.com/wiki/Gyukatsu_Nikaido",
+"http 403"
 ],
 [
 "https://unavatar.io/instagram/nikaido.gyukatsu?fallback=false",
@@ -232,6 +252,10 @@
 "Alfamart | Alfamart_KTM_Jonggol,_Cileungsi_-_panoramio.jpg | True"
 ],
 [
+"https://logos.fandom.com/wiki/Bean_Spot",
+"http 403"
+],
+[
 "https://alfamart.co.id/apple-touch-icon.png",
 "ditolak bukan gambar"
 ],
@@ -254,6 +278,10 @@
 [
 "wiki en:indomaret",
 "Indomaret | Main_Highway_of_Pantai_Indah_Kapuk_1_-_N._Jakarta,_JK_(23_June_2023)_02.jpg | True"
+],
+[
+"https://logos.fandom.com/wiki/Say_Bread",
+"http 403"
 ],
 [
 "https://indomaret.co.id/",
@@ -280,6 +308,10 @@
 "Hanamasa | None | False"
 ],
 [
+"https://logos.fandom.com/wiki/Hanamasa",
+"http 403"
+],
+[
 "https://unavatar.io/instagram/hanamasa_id?fallback=false",
 "http 403"
 ],
@@ -302,6 +334,10 @@
 [
 "wiki en:Emado's Shawarma",
 "Emado's Shawarma | None | False"
+],
+[
+"https://logos.fandom.com/wiki/Emado's_Shawarma",
+"http 403"
 ],
 [
 "https://unavatar.io/instagram/emados.shawarma?fallback=false",
@@ -348,6 +384,10 @@
 "Subway | Polysemic_subway.jpg | True"
 ],
 [
+"https://logos.fandom.com/wiki/Subway",
+"http 403"
+],
+[
 "== jiwagroup.com",
 "Kopi Janji Jiwa"
 ],
@@ -366,6 +406,10 @@
 [
 "wiki en:jiwagroup",
 "Jiwagroup | None | False"
+],
+[
+"https://logos.fandom.com/wiki/Kopi_Janji_Jiwa",
+"http 403"
 ],
 [
 "https://jiwagroup.com/",
@@ -412,6 +456,10 @@
 "Burgerbangorindonesia | None | False"
 ],
 [
+"https://logos.fandom.com/wiki/Burger_Bangor",
+"http 403"
+],
+[
 "== bakmigm.com",
 "Bakmi GM"
 ],
@@ -432,12 +480,12 @@
 "Bakmigm | None | False"
 ],
 [
-"https://bakmigm.com/",
-"http 415"
+"https://logos.fandom.com/wiki/Bakmi_GM",
+"http 403"
 ],
 [
 "https://bakmigm.com/apple-touch-icon.png",
-"http 415"
+"http 404"
 ],
 [
 "https://bakmigm.com/apple-touch-icon.png",
@@ -454,6 +502,10 @@
 [
 "wiki en:Chadol Gujeolpan",
 "Chadol Gujeolpan | None | False"
+],
+[
+"https://logos.fandom.com/wiki/Chadol_Gujeolpan",
+"http 403"
 ],
 [
 "https://unavatar.io/instagram/chadol_gujeolpan.id?fallback=false",
