@@ -16,16 +16,100 @@
 "Pizza Hut"
 ],
 [
+"wiki id:Pizza Hut",
+"Pizza Hut | Pizza_Hut_2025.svg | True"
+],
+[
+"wiki en:Pizza Hut",
+"Pizza Hut | Pizza_Hut_2025.svg | True"
+],
+[
+"wiki id:pizzahut",
+"Pizzahut | None | False"
+],
+[
+"wiki en:pizzahut",
+"Pizza Hut | Pizza_Hut_2025.svg | True"
+],
+[
 "== misterdonut.jp",
 "Mister Donut"
+],
+[
+"wiki id:Mister Donut",
+"Mister Donut | Mister_Donut_Sendaichuodori_Shop.jpg | True"
+],
+[
+"wiki en:Mister Donut",
+"Mister Donut | Mister_Donut_Sendaichuodori_Shop.jpg | True"
+],
+[
+"wiki id:misterdonut",
+"Misterdonut | None | False"
+],
+[
+"wiki en:misterdonut",
+"Misterdonut | None | False"
+],
+[
+"https://misterdonut.jp/",
+"ConnectionError"
+],
+[
+"https://misterdonut.jp/apple-touch-icon.png",
+"ConnectionError"
+],
+[
+"https://misterdonut.jp/apple-touch-icon.png",
+"ditolak bukan gambar"
+],
+[
+"https://unavatar.io/instagram/misterdonut_indonesia?fallback=false",
+"http 403"
+],
+[
+"https://unavatar.io/instagram/misterdonut_indonesia?fallback=false",
+"ditolak bukan gambar"
+],
+[
+"https://icons.duckduckgo.com/ip3/misterdonut.jp.ico",
+"http 404"
+],
+[
+"https://icons.duckduckgo.com/ip3/misterdonut.jp.ico",
+"ditolak bukan gambar"
+],
+[
+"https://www.google.com/s2/favicons?domain=misterdonut.jp&sz=256",
+"http 404"
+],
+[
+"https://www.google.com/s2/favicons?domain=misterdonut.jp&sz=256",
+"ditolak bukan gambar"
 ],
 [
 "== coffeebean.co.id",
 "The Coffee Bean & Tea Leaf"
 ],
 [
+"wiki id:The Coffee Bean & Tea Leaf",
+"The Coffee Bean & Tea Leaf | CoffeeBeanHQ.jpg | True"
+],
+[
+"wiki en:The Coffee Bean & Tea Leaf",
+"The Coffee Bean & Tea Leaf | Coffee_Bean_&_Tea_Leaf_logo.svg | True"
+],
+[
 "== starbucks.co.id",
 "Starbucks"
+],
+[
+"wiki id:Starbucks",
+"Starbucks | Starbucks_Corporation_Logo_2011.svg | True"
+],
+[
+"wiki en:Starbucks",
+"Starbucks | Starbucks_Corporation_Logo_2011.svg | True"
 ],
 [
 "== gokanaresto.com",
@@ -52,42 +136,6 @@
 "Gokana Ramen & Teppan | Gokana_Logo.png | True"
 ],
 [
-"https://static.wikia.nocookie.net/logopedia/images/7/76/Gokana_Logo.png/revision/latest?cb=20230211130233",
-"http 503"
-],
-[
-"https://static.wikia.nocookie.net/logopedia/images/7/76/Gokana_Logo.png/revision/latest?cb=20230211130233",
-"ditolak bukan gambar"
-],
-[
-"https://gokanaresto.com/",
-"http 415"
-],
-[
-"https://gokanaresto.com/apple-touch-icon.png",
-"http 415"
-],
-[
-"https://gokanaresto.com/apple-touch-icon.png",
-"ditolak bukan gambar"
-],
-[
-"https://icons.duckduckgo.com/ip3/gokanaresto.com.ico",
-"http 404"
-],
-[
-"https://icons.duckduckgo.com/ip3/gokanaresto.com.ico",
-"ditolak bukan gambar"
-],
-[
-"https://www.google.com/s2/favicons?domain=gokanaresto.com&sz=256",
-"http 404"
-],
-[
-"https://www.google.com/s2/favicons?domain=gokanaresto.com&sz=256",
-"ditolak bukan gambar"
-],
-[
 "== ig-nikaido.gyukatsu",
 "Gyukatsu Nikaido · Transpark Juanda Bekasi"
 ],
@@ -108,6 +156,14 @@
 "Richeese Factory"
 ],
 [
+"wiki id:Richeese Factory",
+"Richeese Factory | Richeese_Factory_Logo.jpg | True"
+],
+[
+"wiki en:Richeese Factory",
+"Richeese Factory | Richeese_Factory_Logo.jpg | True"
+],
+[
 "== baskinrobbins.co.id",
 "Baskin Robbins"
 ],
@@ -124,8 +180,56 @@
 "Bean Spot (Alfamart)"
 ],
 [
+"wiki id:Bean Spot",
+"Bean Spot | None | False"
+],
+[
+"wiki en:Bean Spot",
+"Bean Spot | None | False"
+],
+[
+"wiki id:alfamart",
+"Alfamart | Alfamart_KTM_Jonggol,_Cileungsi_-_panoramio.jpg | True"
+],
+[
+"wiki en:alfamart",
+"Alfamart | Alfamart_KTM_Jonggol,_Cileungsi_-_panoramio.jpg | True"
+],
+[
+"https://alfamart.co.id/apple-touch-icon.png",
+"ditolak bukan gambar"
+],
+[
 "== indomaret.co.id",
 "Say Bread · Indomaret"
+],
+[
+"wiki id:Say Bread",
+"Say Bread | None | False"
+],
+[
+"wiki en:Say Bread",
+"Say Bread | None | False"
+],
+[
+"wiki id:indomaret",
+"Indomaret | Main_Highway_of_Pantai_Indah_Kapuk_1_-_N._Jakarta,_JK_(23_June_2023)_02.jpg | True"
+],
+[
+"wiki en:indomaret",
+"Indomaret | Main_Highway_of_Pantai_Indah_Kapuk_1_-_N._Jakarta,_JK_(23_June_2023)_02.jpg | True"
+],
+[
+"https://indomaret.co.id/",
+"http 403"
+],
+[
+"https://indomaret.co.id/apple-touch-icon.png",
+"http 403"
+],
+[
+"https://indomaret.co.id/apple-touch-icon.png",
+"ditolak bukan gambar"
 ],
 [
 "== ig-hanamasa_id",
@@ -172,24 +276,124 @@
 "HokBen"
 ],
 [
+"wiki id:HokBen",
+"HokBen | HokBen_new_logo.png | True"
+],
+[
+"wiki en:HokBen",
+"HokBen | Hoka_Hoka_Bento_Sabang.jpg | True"
+],
+[
 "== subway.co.id",
 "Subway"
+],
+[
+"wiki id:Subway",
+"Moda Raya Terpadu | Jakarta_MRT_TS11_leaving_Haji_Nawi_Station.jpg | True"
+],
+[
+"wiki en:Subway",
+"Subway | Polysemic_subway.jpg | True"
+],
+[
+"wiki id:subway",
+"Moda Raya Terpadu | Jakarta_MRT_TS11_leaving_Haji_Nawi_Station.jpg | True"
+],
+[
+"wiki en:subway",
+"Subway | Polysemic_subway.jpg | True"
 ],
 [
 "== jiwagroup.com",
 "Kopi Janji Jiwa"
 ],
 [
+"wiki id:Kopi Janji Jiwa",
+"Kopi Janji Jiwa | None | False"
+],
+[
+"wiki en:Kopi Janji Jiwa",
+"Kopi Janji Jiwa | None | False"
+],
+[
+"wiki id:jiwagroup",
+"Jiwagroup | None | False"
+],
+[
+"wiki en:jiwagroup",
+"Jiwagroup | None | False"
+],
+[
+"https://jiwagroup.com/",
+"http 403"
+],
+[
+"https://jiwagroup.com/apple-touch-icon.png",
+"http 403"
+],
+[
+"https://jiwagroup.com/apple-touch-icon.png",
+"ditolak bukan gambar"
+],
+[
 "== jco.co.id",
 "J.CO"
+],
+[
+"wiki id:J.CO",
+"J.CO | None | False"
+],
+[
+"wiki en:J.CO",
+"J.CO Donuts | J.CO_Donuts_Logo.png | True"
 ],
 [
 "== burgerbangorindonesia.com",
 "Burger Bangor"
 ],
 [
+"wiki id:Burger Bangor",
+"Burger Bangor | None | False"
+],
+[
+"wiki en:Burger Bangor",
+"Burger Bangor | None | False"
+],
+[
+"wiki id:burgerbangorindonesia",
+"Burgerbangorindonesia | None | False"
+],
+[
+"wiki en:burgerbangorindonesia",
+"Burgerbangorindonesia | None | False"
+],
+[
 "== bakmigm.com",
 "Bakmi GM"
+],
+[
+"wiki id:Bakmi GM",
+"Bakmi GM | Bakmi_GM_Cah_Cabe.jpg | True"
+],
+[
+"wiki en:Bakmi GM",
+"Bakmi GM | None | False"
+],
+[
+"wiki id:bakmigm",
+"Bakmigm | None | False"
+],
+[
+"wiki en:bakmigm",
+"Bakmigm | None | False"
+],
+[
+"https://bakmigm.com/apple-touch-icon.png",
+"http 404"
+],
+[
+"https://bakmigm.com/apple-touch-icon.png",
+"ditolak bukan gambar"
 ],
 [
 "== ig-chadol_gujeolpan.id",
