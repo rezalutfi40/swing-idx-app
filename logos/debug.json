@@ -4,72 +4,52 @@
 "Yoshinoya"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Yoshinoya",
+"Yoshinoya | Yoshinoya_Logo.svg | True"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://id.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://en.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://yoshinoya.co.id/",
-"ConnectionError"
-],
-[
-"https://yoshinoya.co.id/apple-touch-icon.png",
-"ConnectionError"
-],
-[
-"https://yoshinoya.co.id/apple-touch-icon.png",
-"ditolak bukan gambar"
+"wiki en:Yoshinoya",
+"Yoshinoya | Yoshinoya_Logo.svg | True"
 ],
 [
 "== pizzahut.co.id",
 "Pizza Hut"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Pizza Hut",
+"Pizza Hut | Pizza_Hut_2025.svg | True"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:Pizza Hut",
+"Pizza Hut | Pizza_Hut_2025.svg | True"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:pizzahut",
+"Pizzahut | None | False"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:pizzahut",
+"Pizza Hut | Pizza_Hut_2025.svg | True"
 ],
 [
 "== misterdonut.jp",
 "Mister Donut"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Mister Donut",
+"Mister Donut | Mister_Donut_Sendaichuodori_Shop.jpg | True"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:Mister Donut",
+"Mister Donut | Mister_Donut_Sendaichuodori_Shop.jpg | True"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:misterdonut",
+"Misterdonut | None | False"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:misterdonut",
+"Misterdonut | None | False"
 ],
 [
 "https://misterdonut.jp/",
@@ -92,6 +72,10 @@
 "ditolak bukan gambar"
 ],
 [
+"https://www.instagram.com/misterdonut_indonesia/",
+"http 429"
+],
+[
 "https://icons.duckduckgo.com/ip3/misterdonut.jp.ico",
 "http 404"
 ],
@@ -112,84 +96,52 @@
 "The Coffee Bean & Tea Leaf"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:The Coffee Bean & Tea Leaf",
+"The Coffee Bean & Tea Leaf | CoffeeBeanHQ.jpg | True"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://id.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://en.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://coffeebean.co.id/",
-"ConnectionError"
-],
-[
-"https://coffeebean.co.id/apple-touch-icon.png",
-"ConnectionError"
-],
-[
-"https://coffeebean.co.id/apple-touch-icon.png",
-"ditolak bukan gambar"
+"wiki en:The Coffee Bean & Tea Leaf",
+"The Coffee Bean & Tea Leaf | Coffee_Bean_&_Tea_Leaf_logo.svg | True"
 ],
 [
 "== starbucks.co.id",
 "Starbucks"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Starbucks",
+"Starbucks | Starbucks_Corporation_Logo_2011.svg | True"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://id.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://en.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://starbucks.co.id/apple-touch-icon.png",
-"http 404"
-],
-[
-"https://starbucks.co.id/apple-touch-icon.png",
-"ditolak bukan gambar"
+"wiki en:Starbucks",
+"Starbucks | Starbucks_Corporation_Logo_2011.svg | True"
 ],
 [
 "== gokanaresto.com",
 "Gokana · Transpark Juanda Bekasi"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Gokana",
+"Gokana | None | False"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:Gokana",
+"Gokanna | None | False"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:gokanaresto",
+"Gokanaresto | None | False"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:gokanaresto",
+"Gokanaresto | None | False"
+],
+[
+"https://gokanaresto.com/",
+"http 415"
 ],
 [
 "https://gokanaresto.com/apple-touch-icon.png",
-"http 404"
+"http 415"
 ],
 [
 "https://gokanaresto.com/apple-touch-icon.png",
@@ -216,12 +168,12 @@
 "Gyukatsu Nikaido · Transpark Juanda Bekasi"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Gyukatsu Nikaido",
+"Gyukatsu Nikaido | None | False"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:Gyukatsu Nikaido",
+"Gyukatsu Nikaido | None | False"
 ],
 [
 "https://unavatar.io/instagram/nikaido.gyukatsu?fallback=false",
@@ -232,76 +184,52 @@
 "ditolak bukan gambar"
 ],
 [
+"https://www.instagram.com/nikaido.gyukatsu/",
+"http 429"
+],
+[
 "== richeesefactory.com",
 "Richeese Factory"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Richeese Factory",
+"Richeese Factory | Richeese_Factory_Logo.jpg | True"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://id.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:Richeese Factory",
+"Richeese Factory | Richeese_Factory_Logo.jpg | True"
 ],
 [
 "== baskinrobbins.co.id",
 "Baskin Robbins"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Baskin Robbins",
+"Baskin-Robbins | Baskin-Robbins_logo_2022.svg | True"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://id.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://en.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://baskinrobbins.co.id/",
-"ConnectTimeout"
-],
-[
-"https://baskinrobbins.co.id/apple-touch-icon.png",
-"ConnectTimeout"
-],
-[
-"https://baskinrobbins.co.id/apple-touch-icon.png",
-"ditolak bukan gambar"
+"wiki en:Baskin Robbins",
+"Baskin-Robbins | Baskin-Robbins_logo_2022.svg | True"
 ],
 [
 "== alfamart.co.id",
 "Bean Spot (Alfamart)"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Bean Spot",
+"Bean Spot | None | False"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:Bean Spot",
+"Bean Spot | None | False"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:alfamart",
+"Alfamart | Alfamart_KTM_Jonggol,_Cileungsi_-_panoramio.jpg | True"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:alfamart",
+"Alfamart | Alfamart_KTM_Jonggol,_Cileungsi_-_panoramio.jpg | True"
 ],
 [
 "https://alfamart.co.id/apple-touch-icon.png",
@@ -312,20 +240,20 @@
 "Say Bread · Indomaret"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Say Bread",
+"Say Bread | None | False"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:Say Bread",
+"Say Bread | None | False"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:indomaret",
+"Indomaret | Main_Highway_of_Pantai_Indah_Kapuk_1_-_N._Jakarta,_JK_(23_June_2023)_02.jpg | True"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:indomaret",
+"Indomaret | Main_Highway_of_Pantai_Indah_Kapuk_1_-_N._Jakarta,_JK_(23_June_2023)_02.jpg | True"
 ],
 [
 "https://indomaret.co.id/",
@@ -344,12 +272,12 @@
 "Hanamasa"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Hanamasa",
+"Hanamasa | None | False"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:Hanamasa",
+"Hanamasa | None | False"
 ],
 [
 "https://unavatar.io/instagram/hanamasa_id?fallback=false",
@@ -358,18 +286,22 @@
 [
 "https://unavatar.io/instagram/hanamasa_id?fallback=false",
 "ditolak bukan gambar"
+],
+[
+"https://www.instagram.com/hanamasa_id/",
+"http 429"
 ],
 [
 "== ig-emados.shawarma",
 "Emado's Shawarma"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Emado's Shawarma",
+"Emado's Shawarma | None | False"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:Emado's Shawarma",
+"Emado's Shawarma | None | False"
 ],
 [
 "https://unavatar.io/instagram/emados.shawarma?fallback=false",
@@ -378,78 +310,62 @@
 [
 "https://unavatar.io/instagram/emados.shawarma?fallback=false",
 "ditolak bukan gambar"
+],
+[
+"https://www.instagram.com/emados.shawarma/",
+"http 429"
 ],
 [
 "== hokben.co.id",
 "HokBen"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:HokBen",
+"HokBen | HokBen_new_logo.png | True"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://id.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://en.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://hokben.co.id/",
-"http 403"
-],
-[
-"https://hokben.co.id/apple-touch-icon.png",
-"http 403"
-],
-[
-"https://hokben.co.id/apple-touch-icon.png",
-"ditolak bukan gambar"
+"wiki en:HokBen",
+"HokBen | Hoka_Hoka_Bento_Sabang.jpg | True"
 ],
 [
 "== subway.co.id",
 "Subway"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Subway",
+"Moda Raya Terpadu | Jakarta_MRT_TS11_leaving_Haji_Nawi_Station.jpg | True"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:Subway",
+"Subway | Polysemic_subway.jpg | True"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:subway",
+"Moda Raya Terpadu | Jakarta_MRT_TS11_leaving_Haji_Nawi_Station.jpg | True"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:subway",
+"Subway | Polysemic_subway.jpg | True"
 ],
 [
 "== jiwagroup.com",
 "Kopi Janji Jiwa"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Kopi Janji Jiwa",
+"Kopi Janji Jiwa | None | False"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:Kopi Janji Jiwa",
+"Kopi Janji Jiwa | None | False"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:jiwagroup",
+"Jiwagroup | None | False"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:jiwagroup",
+"Jiwagroup | None | False"
 ],
 [
 "https://jiwagroup.com/",
@@ -468,64 +384,60 @@
 "J.CO"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:J.CO",
+"J.CO | None | False"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://id.wikipedia.org/w/api.php",
-"http 429"
-],
-[
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:J.CO",
+"J.CO Donuts | J.CO_Donuts_Logo.png | True"
 ],
 [
 "== burgerbangorindonesia.com",
 "Burger Bangor"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Burger Bangor",
+"Burger Bangor | None | False"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:Burger Bangor",
+"Burger Bangor | None | False"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:burgerbangorindonesia",
+"Burgerbangorindonesia | None | False"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:burgerbangorindonesia",
+"Burgerbangorindonesia | None | False"
 ],
 [
 "== bakmigm.com",
 "Bakmi GM"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:Bakmi GM",
+"Bakmi GM | Bakmi_GM_Cah_Cabe.jpg | True"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:Bakmi GM",
+"Bakmi GM | None | False"
 ],
 [
-"https://id.wikipedia.org/w/api.php",
-"http 429"
+"wiki id:bakmigm",
+"Bakmigm | None | False"
 ],
 [
-"https://en.wikipedia.org/w/api.php",
-"http 429"
+"wiki en:bakmigm",
+"Bakmigm | None | False"
+],
+[
+"https://bakmigm.com/",
+"http 415"
 ],
 [
 "https://bakmigm.com/apple-touch-icon.png",
-"http 404"
+"http 415"
 ],
 [
 "https://bakmigm.com/apple-touch-icon.png",
@@ -550,5 +462,9 @@
 [
 "https://unavatar.io/instagram/chadol_gujeolpan.id?fallback=false",
 "ditolak bukan gambar"
+],
+[
+"https://www.instagram.com/chadol_gujeolpan.id/",
+"http 429"
 ]
 ]
