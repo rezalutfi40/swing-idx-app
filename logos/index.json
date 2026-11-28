@@ -3,84 +3,90 @@
   "at": "2026-11-28",
   "px": 128,
   "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/92/26/fa/9226fa00-1f2a-a996-62d3-47b236f7f751/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
-  "v": 6
+  "v": 7
  },
  "bakmigm.com": {
   "at": "2026-11-28",
-  "px": 128,
-  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/86/2a/fb/862afb46-07a6-5864-289e-cffe879669e0/BakmiGMAppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg",
-  "v": 6
+  "px": 80,
+  "src": "https://static.wikia.nocookie.net/logopedia/images/5/53/Bakmi_GM_old_logo.jpg/revision/latest?cb=20230309034001",
+  "v": 7
  },
  "baskinrobbins.co.id": {
   "at": "2026-11-28",
   "px": 73,
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Baskin-Robbins_logo_2022.svg/330px-Baskin-Robbins_logo_2022.svg.png?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "v": 6
+  "v": 7
  },
  "burgerbangorindonesia.com": {
   "at": "2026-11-28",
   "px": 128,
   "src": "https://burgerbangorindonesia.com/favicon.ico",
-  "v": 6
+  "v": 7
  },
  "coffeebean.co.id": {
   "at": "2026-11-28",
   "px": 128,
   "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/9b/Coffee_Bean_%26_Tea_Leaf_logo.svg/330px-Coffee_Bean_%26_Tea_Leaf_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "v": 6
+  "v": 7
  },
  "hokben.co.id": {
   "at": "2026-11-28",
   "px": 128,
   "src": "https://thumb.wikimedia.org/wikipedia/id/thumb/f/f1/HokBen_new_logo.png/330px-HokBen_new_logo.png?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "v": 6
+  "v": 7
+ },
+ "ig-nikaido.gyukatsu": {
+  "at": "2026-11-28",
+  "px": 41,
+  "src": "https://static.wikia.nocookie.net/logopedia/images/e/e2/Gyu_Katsu_Nikaido.svg/revision/latest/scale-to-width-down/400?cb=20210109132615",
+  "v": 7
  },
  "indomaret.co.id": {
   "at": "2026-11-28",
   "px": 128,
   "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1c/83/01/1c8301e7-169d-bd5d-ed19-4c6b611e6a1d/AppIcon-0-0-1x_U007ephone-0-11-0-85-220.png/512x512bb.jpg",
-  "v": 6
+  "v": 7
  },
  "jco.co.id": {
   "at": "2026-11-28",
   "px": 128,
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/J.CO_Donuts_Logo.png/330px-J.CO_Donuts_Logo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "v": 6
+  "v": 7
  },
  "jiwagroup.com": {
   "at": "2026-11-28",
   "px": 128,
   "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4f/1a/f4/4f1af48c-50df-3914-5e0d-28a8f9cfde23/AppIcon-0-0-1x_U007ephone-0-10-0-85-220.png/512x512bb.jpg",
-  "v": 6
+  "v": 7
  },
  "pizzahut.co.id": {
   "at": "2026-11-28",
   "px": 128,
   "src": "https://www.pizzahut.co.id/favicon-v3.png?v=3",
-  "v": 6
+  "v": 7
  },
  "richeesefactory.com": {
   "at": "2026-11-28",
   "px": 128,
   "src": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Richeese_Factory_Logo.jpg?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-  "v": 6
+  "v": 7
  },
  "starbucks.co.id": {
   "at": "2026-11-28",
   "px": 127,
   "src": "https://thumb.wikimedia.org/wikipedia/id/thumb/d/d3/Starbucks_Corporation_Logo_2011.svg/330px-Starbucks_Corporation_Logo_2011.svg.png?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "v": 6
+  "v": 7
  },
  "subway.co.id": {
   "at": "2026-11-28",
   "px": 120,
   "src": "https://www.subway.co.id/wp-content/uploads/2021/09/Icon-Subway-120x120px.png",
-  "v": 6
+  "v": 7
  },
  "yoshinoya.co.id": {
   "at": "2026-11-28",
   "px": 75,
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Yoshinoya_Logo.svg/330px-Yoshinoya_Logo.svg.png?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-  "v": 6
+  "v": 7
  }
 }
