@@ -29,6 +29,12 @@
   "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/9b/Coffee_Bean_%26_Tea_Leaf_logo.svg/330px-Coffee_Bean_%26_Tea_Leaf_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "v": 9
  },
+ "gojek.com": {
+  "at": "2026-11-28",
+  "px": 32,
+  "src": "https://gojekweb-asset-staging.go-jek.com/prime/static/prime/images/gojek_favicon.png",
+  "v": 9
+ },
  "gokanaresto.com": {
   "at": "2026-11-28",
   "px": 158,
@@ -45,6 +51,12 @@
   "at": "2026-11-28",
   "px": 128,
   "src": "https://static.wikia.nocookie.net/logopedia/images/e/e2/Gyu_Katsu_Nikaido.svg/revision/latest/scale-to-width-down/400?cb=20210109132615",
+  "v": 9
+ },
+ "ig-tawanrestaurant": {
+  "at": "2026-11-28",
+  "px": 330,
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/TA_WAN_LOGO.jpg/330px-TA_WAN_LOGO.jpg?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "v": 9
  },
  "indomaret.co.id": {
@@ -65,6 +77,12 @@
   "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4f/1a/f4/4f1af48c-50df-3914-5e0d-28a8f9cfde23/AppIcon-0-0-1x_U007ephone-0-10-0-85-220.png/512x512bb.jpg",
   "v": 9
  },
+ "kopikenangan.com": {
+  "at": "2026-11-28",
+  "px": 512,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/36/d0/5a/36d05ab7-f159-b442-452a-161959b77a4e/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
+  "v": 9
+ },
  "pizzahut.co.id": {
   "at": "2026-11-28",
   "px": 512,
@@ -77,6 +95,12 @@
   "src": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Richeese_Factory_Logo.jpg?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
   "v": 9
  },
+ "solariaresto.co.id": {
+  "at": "2026-11-28",
+  "px": 512,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/aa/4d/96/aa4d9649-797d-3862-6643-b4f415f3a201/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.jpeg/512x512bb.jpg",
+  "v": 9
+ },
  "starbucks.co.id": {
   "at": "2026-11-28",
   "px": 330,
@@ -87,6 +111,12 @@
   "at": "2026-11-28",
   "px": 120,
   "src": "https://www.subway.co.id/wp-content/uploads/2021/09/Icon-Subway-120x120px.png",
+  "v": 9
+ },
+ "tomoro-coffee.com": {
+  "at": "2026-11-28",
+  "px": 512,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2e/b5/fc/2eb5fc8c-64ab-ea29-9cc7-b81687fa1b72/AppIcon-0-0-1x_U007ephone-0-11-0-85-220.png/512x512bb.jpg",
   "v": 9
  },
  "yoshinoya.co.id": {
