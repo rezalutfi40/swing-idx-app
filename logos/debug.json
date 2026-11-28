@@ -32,10 +32,6 @@
 "Pizza Hut | Pizza_Hut_2025.svg | True"
 ],
 [
-"logopedia Pizza Hut",
-"Pizza Hut | None | False"
-],
-[
 "== misterdonut.jp",
 "Mister Donut"
 ],
@@ -56,18 +52,6 @@
 "Misterdonut | None | False"
 ],
 [
-"logopedia Mister Donut",
-"Mister Donut | MisterDonut_1956_(Blue-Orange).svg | True"
-],
-[
-"https://static.wikia.nocookie.net/logopedia/images/4/49/MisterDonut_1956_%28Blue-Orange%29.svg/revision/latest/scale-to-",
-"http 503"
-],
-[
-"https://static.wikia.nocookie.net/logopedia/images/4/49/MisterDonut_1956_%28Blue-Orange%29.svg/revision/latest/scale-to-",
-"ditolak bukan gambar"
-],
-[
 "https://misterdonut.jp/",
 "ConnectionError"
 ],
@@ -86,10 +70,6 @@
 [
 "https://unavatar.io/instagram/misterdonut_indonesia?fallback=false",
 "ditolak bukan gambar"
-],
-[
-"https://www.instagram.com/misterdonut_indonesia/",
-"http 429"
 ],
 [
 "https://icons.duckduckgo.com/ip3/misterdonut.jp.ico",
@@ -156,42 +136,6 @@
 "Gokana Ramen & Teppan | Gokana_Logo.png | True"
 ],
 [
-"https://static.wikia.nocookie.net/logopedia/images/7/76/Gokana_Logo.png/revision/latest?cb=20230211130233",
-"http 503"
-],
-[
-"https://static.wikia.nocookie.net/logopedia/images/7/76/Gokana_Logo.png/revision/latest?cb=20230211130233",
-"ditolak bukan gambar"
-],
-[
-"logopedia Gokana",
-"Gokana | None | False"
-],
-[
-"https://gokanaresto.com/apple-touch-icon.png",
-"http 404"
-],
-[
-"https://gokanaresto.com/apple-touch-icon.png",
-"ditolak bukan gambar"
-],
-[
-"https://icons.duckduckgo.com/ip3/gokanaresto.com.ico",
-"http 404"
-],
-[
-"https://icons.duckduckgo.com/ip3/gokanaresto.com.ico",
-"ditolak bukan gambar"
-],
-[
-"https://www.google.com/s2/favicons?domain=gokanaresto.com&sz=256",
-"http 404"
-],
-[
-"https://www.google.com/s2/favicons?domain=gokanaresto.com&sz=256",
-"ditolak bukan gambar"
-],
-[
 "== ig-nikaido.gyukatsu",
 "Gyukatsu Nikaido · Transpark Juanda Bekasi"
 ],
@@ -252,10 +196,6 @@
 "Alfamart | Alfamart_KTM_Jonggol,_Cileungsi_-_panoramio.jpg | True"
 ],
 [
-"logopedia Bean Spot",
-"Bean Spot | None | False"
-],
-[
 "https://alfamart.co.id/apple-touch-icon.png",
 "ditolak bukan gambar"
 ],
@@ -278,10 +218,6 @@
 [
 "wiki en:indomaret",
 "Indomaret | Main_Highway_of_Pantai_Indah_Kapuk_1_-_N._Jakarta,_JK_(23_June_2023)_02.jpg | True"
-],
-[
-"logopedia Say Bread",
-"Say Bread | None | False"
 ],
 [
 "https://indomaret.co.id/",
@@ -308,20 +244,12 @@
 "Hanamasa | None | False"
 ],
 [
-"logopedia Hanamasa",
-"Hanamasa | None | False"
-],
-[
 "https://unavatar.io/instagram/hanamasa_id?fallback=false",
 "http 403"
 ],
 [
 "https://unavatar.io/instagram/hanamasa_id?fallback=false",
 "ditolak bukan gambar"
-],
-[
-"https://www.instagram.com/hanamasa_id/",
-"http 429"
 ],
 [
 "== ig-emados.shawarma",
@@ -336,20 +264,12 @@
 "Emado's Shawarma | None | False"
 ],
 [
-"logopedia Emado's Shawarma",
-"Emado's Shawarma | None | False"
-],
-[
 "https://unavatar.io/instagram/emados.shawarma?fallback=false",
 "http 403"
 ],
 [
 "https://unavatar.io/instagram/emados.shawarma?fallback=false",
 "ditolak bukan gambar"
-],
-[
-"https://www.instagram.com/emados.shawarma/",
-"http 429"
 ],
 [
 "== hokben.co.id",
@@ -384,18 +304,6 @@
 "Subway | Polysemic_subway.jpg | True"
 ],
 [
-"logopedia Subway",
-"Subway | Pete's_-_1965.PNG | True"
-],
-[
-"https://static.wikia.nocookie.net/logopedia/images/0/00/Pete%27s_-_1965.PNG/revision/latest/scale-to-width-down/400?cb=2",
-"http 503"
-],
-[
-"https://static.wikia.nocookie.net/logopedia/images/0/00/Pete%27s_-_1965.PNG/revision/latest/scale-to-width-down/400?cb=2",
-"ditolak bukan gambar"
-],
-[
 "== jiwagroup.com",
 "Kopi Janji Jiwa"
 ],
@@ -414,10 +322,6 @@
 [
 "wiki en:jiwagroup",
 "Jiwagroup | None | False"
-],
-[
-"logopedia Kopi Janji Jiwa",
-"Kopi Janji Jiwa | None | False"
 ],
 [
 "https://jiwagroup.com/",
@@ -464,10 +368,6 @@
 "Burgerbangorindonesia | None | False"
 ],
 [
-"logopedia Burger Bangor",
-"Burger Bangor | None | False"
-],
-[
 "== bakmigm.com",
 "Bakmi GM"
 ],
@@ -488,8 +388,12 @@
 "Bakmigm | None | False"
 ],
 [
-"logopedia Bakmi GM",
-"Bakmi GM | Bakmi_GM_old_logo.jpg | True"
+"https://bakmigm.com/apple-touch-icon.png",
+"http 404"
+],
+[
+"https://bakmigm.com/apple-touch-icon.png",
+"ditolak bukan gambar"
 ],
 [
 "== ig-chadol_gujeolpan.id",
@@ -504,19 +408,11 @@
 "Chadol Gujeolpan | None | False"
 ],
 [
-"logopedia Chadol Gujeolpan",
-"Chadol Gujeolpan | None | False"
-],
-[
 "https://unavatar.io/instagram/chadol_gujeolpan.id?fallback=false",
 "http 403"
 ],
 [
 "https://unavatar.io/instagram/chadol_gujeolpan.id?fallback=false",
 "ditolak bukan gambar"
-],
-[
-"https://www.instagram.com/chadol_gujeolpan.id/",
-"http 429"
 ]
 ]
