@@ -48,6 +48,10 @@
 "ditolak bukan gambar"
 ],
 [
+"https://www.instagram.com/misterdonut_indonesia/",
+"http 429"
+],
+[
 "https://icons.duckduckgo.com/ip3/misterdonut.jp.ico",
 "http 404"
 ],
@@ -66,10 +70,6 @@
 [
 "== coffeebean.co.id",
 "The Coffee Bean & Tea Leaf"
-],
-[
-"== starbucks.co.id",
-"Starbucks"
 ],
 [
 "== gokanaresto.com",
@@ -108,6 +108,10 @@
 "ditolak bukan gambar"
 ],
 [
+"https://www.instagram.com/hanamasa_id/",
+"http 429"
+],
+[
 "== ig-emados.shawarma",
 "Emado's Shawarma"
 ],
@@ -128,16 +132,12 @@
 "ditolak bukan gambar"
 ],
 [
-"== hokben.co.id",
-"HokBen"
+"https://www.instagram.com/emados.shawarma/",
+"http 429"
 ],
 [
 "== subway.co.id",
 "Subway"
-],
-[
-"== jiwagroup.com",
-"Kopi Janji Jiwa"
 ],
 [
 "== jco.co.id",
@@ -172,6 +172,10 @@
 "ditolak bukan gambar"
 ],
 [
+"https://www.instagram.com/chadol_gujeolpan.id/",
+"http 429"
+],
+[
 "== kopikenangan.com",
 "Kopi Kenangan"
 ],
@@ -200,6 +204,10 @@
 "ditolak bukan gambar"
 ],
 [
+"https://www.instagram.com/gyukaku.id/",
+"http 429"
+],
+[
 "== ig-shaburikintan_sby",
 "Shaburi & Kintan Buffet"
 ],
@@ -218,6 +226,10 @@
 [
 "https://unavatar.io/instagram/shaburikintan_sby?fallback=false",
 "ditolak bukan gambar"
+],
+[
+"https://www.instagram.com/shaburikintan_sby/",
+"http 429"
 ],
 [
 "== ig-kimukatsuid",
@@ -240,24 +252,8 @@
 "ditolak bukan gambar"
 ],
 [
-"== ig-yakiniku.ten",
-"Yakiniku Ten"
-],
-[
-"wiki id:Yakiniku Ten",
-"Yakiniku Ten | None | False"
-],
-[
-"wiki en:Yakiniku Ten",
-"Yakiniku Ten | None | False"
-],
-[
-"https://unavatar.io/instagram/yakiniku.ten?fallback=false",
-"http 403"
-],
-[
-"https://unavatar.io/instagram/yakiniku.ten?fallback=false",
-"ditolak bukan gambar"
+"https://www.instagram.com/kimukatsuid/",
+"http 429"
 ],
 [
 "== fishstreat.com",
@@ -358,5 +354,53 @@
 [
 "https://icons.duckduckgo.com/ip3/gojek.com.ico",
 "ditolak bukan gambar"
+],
+[
+"== hokben.co.id",
+"HokBen"
+],
+[
+"== dintaifung.co.id",
+"Din Tai Fung"
+],
+[
+"wiki id:Din Tai Fung",
+"Din Tai Fung | None | False"
+],
+[
+"wiki en:Din Tai Fung",
+"Din Tai Fung | Taiwan_2009_Taipei_DinTaiFung_Dumpling_House_at_Pacific_Sogo_ZhongXiao_Store_FRD_9000.jpg | True"
+],
+[
+"wiki id:dintaifung",
+"Dintaifung | None | False"
+],
+[
+"wiki en:dintaifung",
+"Dintaifung | None | False"
+],
+[
+"== ig-esteh.indonesia",
+"Esteh Indonesia"
+],
+[
+"wiki id:Esteh Indonesia",
+"Esteh Indonesia | None | False"
+],
+[
+"wiki en:Esteh Indonesia",
+"Esteh Indonesia | None | False"
+],
+[
+"https://unavatar.io/instagram/esteh.indonesia?fallback=false",
+"http 403"
+],
+[
+"https://unavatar.io/instagram/esteh.indonesia?fallback=false",
+"ditolak bukan gambar"
+],
+[
+"https://www.instagram.com/esteh.indonesia/",
+"http 429"
 ]
 ]
