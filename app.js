@@ -1,14 +1,14 @@
-/* Swing IDX — PWA untuk iPhone.
+/* Pokoknya App! — PWA untuk iPhone (dulu "Swing IDX").
  * Data dibaca dari feed.json (dikirim bot ke repo app ini): rekomendasi terbuka tanpa login,
  * portofolio terenkripsi AES-256-GCM dan dibuka dengan PIN sekali per perangkat.
  * Opsional (Lanjutan): token GitHub untuk membaca repo swing-trade langsung & tombol Proses sekarang.
  * Transaksi tetap dicatat lewat bot Telegram: app menyusun perintahnya, lalu membuka Telegram. */
 'use strict';
 
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 const FEE_BELI = 0.0015, FEE_JUAL = 0.0025, LEMBAR = 100, PERINGATAN_DEKAT_SL = 0.02, TIME_STOP_HARI = 35;
 const DEF_CFG = { repo: 'rezalutfi40/swing-trade', branch: 'main', token: '', bot: '', theme: 'light', demo: false };
-const KEY = { cfg: 'swingidx.cfg', cache: 'swingidx.cache', feed: 'swingidx.feed', kunci: 'swingidx.kunci', simpan: 'swingidx.promoSimpan', pantau: 'swingidx.pantauLokal' };
+const KEY = { cfg: 'pokoknya.cfg', cache: 'pokoknya.cache', feed: 'pokoknya.feed', kunci: 'pokoknya.kunci', simpan: 'pokoknya.promoSimpan', pantau: 'pokoknya.pantauLokal' };
 
 /* ---------- penyimpanan ---------- */
 const store = {
@@ -16,6 +16,19 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   del(k) { try { localStorage.removeItem(k); } catch (e) { /* abaikan */ } },
 };
+/* v1.6: nama app jadi "Pokoknya App!". Data lama (kunci "swingidx.*") dipindah sekali ke "pokoknya.*"
+   supaya PIN porto, token, promo tersimpan & Pantau di perangkat tidak hilang. */
+(function pindahDataLama() {
+  Object.values(KEY).forEach((k) => {
+    try {
+      const lama = 'swingidx.' + k.slice('pokoknya.'.length);
+      const v = localStorage.getItem(lama);
+      if (v === null) return;
+      if (localStorage.getItem(k) === null) localStorage.setItem(k, v);
+      localStorage.removeItem(lama);
+    } catch (e) { /* abaikan: dicoba lagi saat app dibuka berikutnya */ }
+  });
+})();
 let cfg = Object.assign({}, DEF_CFG, store.get(KEY.cfg, {}));
 if (!cfg.temaV2) { cfg.theme = 'light'; cfg.temaV2 = true; } // v1.1: tema terang jadi bawaan
 const S = { raw: null, promo: null, commute: null, kantorDep: null, ruteOpsi: null, tabKantor: 'kantor', src: 'none', fetchedAt: null, error: null, loading: false, tab: 'beranda', space: 'beranda', tabInv: 'home', tabPromo: 'promo',
@@ -343,7 +356,7 @@ function derive() {
   };
 }
 
-/* ---------- Pantau: saham yang kamu klik untuk dipantau (pasangan swing/pantau.py) ---------- */
+/* ---------- Pantau: saham yang kamu klik untuk dipantau (pasangan pokoknya/pantau.py) ---------- */
 const ST_PANTAU = { layak: ['Layak dipantau', 'up'], waspada: ['Waspada', 'warn'], tidak: ['Tidak layak lagi', 'down'], menunggu: ['Menunggu acuan', ''] };
 const SESI_NAMA = { I: 'Sesi I', II: 'Sesi II', luar: 'di luar jam bursa' };
 const ACUAN_NAMA = { tutup_sesi1: 'penutupan sesi I', tutup_hari: 'penutupan hari' };
@@ -1035,7 +1048,7 @@ function renderBeranda(el) {
     h('div', { class: 'grow', style: 'flex:1;min-width:0' }, h('div', { class: 'bt' }, judul), h('div', { class: 'bd' }, desk)),
     chev());
   el.replaceChildren(
-    h('div', { class: 'brand-row' }, h('span', { class: 'brand' }, 'SWING IDX'),
+    h('div', { class: 'brand-row' }, h('span', { class: 'brand' }, 'POKOKNYA APP!'),
       h('button', { class: 'icon-btn', 'aria-label': 'Pengaturan', onclick: () => openSettings() }, ikon(IC_SP.setel))),
     h('h1', { class: 'beranda-title' }, 'Mau buka apa', h('br'), 'hari ini?'),
     h('p', { class: 'page-sub', style: 'font-size:14px;margin-bottom:22px' }, tgl),
@@ -1999,7 +2012,7 @@ function openSettings() {
       h('div', { class: 'list-item', style: 'color:var(--down)', onclick: () => {
         [KEY.cache, KEY.cfg, KEY.feed, KEY.kunci].forEach((k) => store.del(k)); cfg = Object.assign({}, DEF_CFG); applyTheme(); S.raw = null; closeSheet(); load(); toast('Kunci porto, token & data dihapus dari perangkat'); } },
       h('div', { class: 'grow' }, 'Keluar: hapus kunci porto & data'))),
-    h('p', { class: 'foot-note' }, 'Swing IDX v' + VERSION),
+    h('p', { class: 'foot-note' }, 'Pokoknya App! v' + VERSION),
   ], () => { if (simpan()) { S.raw = null; load(); } });
 }
 

@@ -1,7 +1,7 @@
 {
-  "name": "Swing IDX",
-  "short_name": "Swing IDX",
-  "description": "Investasi (swing trade saham IDX, emas Antam) dan promo F&B harian dari bot swing-trade.",
+  "name": "Pokoknya App!",
+  "short_name": "Pokoknya App!",
+  "description": "Pokoknya App!: investasi (swing trade saham IDX, emas Antam), promo F&B harian, dan rekomendasi berangkat kerja.",
   "lang": "id",
   "start_url": "./",
   "scope": "./",
