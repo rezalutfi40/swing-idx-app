@@ -1,69 +1,5 @@
 [
 [
-"== yoshinoya.co.id",
-"Yoshinoya"
-],
-[
-"== pizzahut.co.id",
-"Pizza Hut"
-],
-[
-"== misterdonut.jp",
-"Mister Donut"
-],
-[
-"wiki id:Mister Donut",
-"Mister Donut | Mister_Donut_Sendaichuodori_Shop.jpg | True"
-],
-[
-"wiki en:Mister Donut",
-"Mister Donut | Mister_Donut_Sendaichuodori_Shop.jpg | True"
-],
-[
-"wiki id:misterdonut",
-"Misterdonut | None | False"
-],
-[
-"wiki en:misterdonut",
-"Misterdonut | None | False"
-],
-[
-"https://misterdonut.jp/",
-"ConnectionError"
-],
-[
-"https://misterdonut.jp/apple-touch-icon.png",
-"ConnectionError"
-],
-[
-"https://misterdonut.jp/apple-touch-icon.png",
-"ditolak bukan gambar"
-],
-[
-"https://unavatar.io/instagram/misterdonut_indonesia?fallback=false",
-"http 403"
-],
-[
-"https://unavatar.io/instagram/misterdonut_indonesia?fallback=false",
-"ditolak bukan gambar"
-],
-[
-"https://icons.duckduckgo.com/ip3/misterdonut.jp.ico",
-"http 404"
-],
-[
-"https://icons.duckduckgo.com/ip3/misterdonut.jp.ico",
-"ditolak bukan gambar"
-],
-[
-"https://www.google.com/s2/favicons?domain=misterdonut.jp&sz=256",
-"http 404"
-],
-[
-"https://www.google.com/s2/favicons?domain=misterdonut.jp&sz=256",
-"ditolak bukan gambar"
-],
-[
 "== coffeebean.co.id",
 "The Coffee Bean & Tea Leaf"
 ],
@@ -72,36 +8,8 @@
 "Gokana · Transpark Juanda Bekasi"
 ],
 [
-"== richeesefactory.com",
-"Richeese Factory"
-],
-[
 "== baskinrobbins.co.id",
 "Baskin Robbins"
-],
-[
-"== alfamart.co.id",
-"Bean Spot (Alfamart)"
-],
-[
-"== ig-hanamasa_id",
-"Hanamasa"
-],
-[
-"wiki id:Hanamasa",
-"Hanamasa | None | False"
-],
-[
-"wiki en:Hanamasa",
-"Hanamasa | None | False"
-],
-[
-"https://unavatar.io/instagram/hanamasa_id?fallback=false",
-"http 403"
-],
-[
-"https://unavatar.io/instagram/hanamasa_id?fallback=false",
-"ditolak bukan gambar"
 ],
 [
 "== ig-emados.shawarma",
@@ -122,18 +30,6 @@
 [
 "https://unavatar.io/instagram/emados.shawarma?fallback=false",
 "ditolak bukan gambar"
-],
-[
-"== subway.co.id",
-"Subway"
-],
-[
-"== jco.co.id",
-"J.CO"
-],
-[
-"== burgerbangorindonesia.com",
-"Burger Bangor"
 ],
 [
 "== bakmigm.com",
@@ -328,10 +224,6 @@
 "ditolak bukan gambar"
 ],
 [
-"== hokben.co.id",
-"HokBen"
-],
-[
 "== dintaifung.co.id",
 "Din Tai Fung"
 ],
@@ -354,5 +246,109 @@
 [
 "https://unavatar.io/instagram/esteh.indonesia?fallback=false",
 "ditolak bukan gambar"
+],
+[
+"== ig-yamatoten",
+"Yamatoten Abura Soba"
+],
+[
+"wiki id:Yamatoten Abura Soba",
+"Yamatoten Abura Soba | None | False"
+],
+[
+"wiki en:Yamatoten Abura Soba",
+"Yamatoten Abura Soba | None | False"
+],
+[
+"https://unavatar.io/instagram/yamatoten?fallback=false",
+"http 403"
+],
+[
+"https://unavatar.io/instagram/yamatoten?fallback=false",
+"ditolak bukan gambar"
+],
+[
+"== auntieannes.com",
+"Auntie Anne's"
+],
+[
+"wiki id:Auntie Anne's",
+"Auntie Anne's | None | False"
+],
+[
+"wiki en:Auntie Anne's",
+"Auntie Anne's | Auntie_Anne's_in_King_of_Prussia_Mall.jpeg | True"
+],
+[
+"wiki id:auntieannes",
+"Auntieannes | None | False"
+],
+[
+"wiki en:auntieannes",
+"Auntieannes | None | False"
+],
+[
+"https://auntieannes.com/apple-touch-icon.png",
+"http 404"
+],
+[
+"https://auntieannes.com/apple-touch-icon.png",
+"ditolak bukan gambar"
+],
+[
+"== champ-group.com",
+"Platinum Resto & Cafe"
+],
+[
+"wiki id:Platinum Resto & Cafe",
+"Platinum Resto & Cafe | None | False"
+],
+[
+"wiki en:Platinum Resto & Cafe",
+"Platinum Resto & Cafe | None | False"
+],
+[
+"wiki id:champ-group",
+"Champ-group | None | False"
+],
+[
+"wiki en:champ-group",
+"Champ-group | None | False"
+],
+[
+"== ig-hotwayschicken.id",
+"Hotway's Chicken · Madiun"
+],
+[
+"wiki id:Hotway's Chicken",
+"Hotway's Chicken | None | False"
+],
+[
+"wiki en:Hotway's Chicken",
+"Hotway's Chicken | None | False"
+],
+[
+"https://unavatar.io/instagram/hotwayschicken.id?fallback=false",
+"http 403"
+],
+[
+"https://unavatar.io/instagram/hotwayschicken.id?fallback=false",
+"ditolak bukan gambar"
+],
+[
+"== ig-haidilao_indonesia",
+"Haidilao"
+],
+[
+"wiki id:Haidilao",
+"Haidilao | A_picture_of_Hai_Di_Lao_Hot_Pot_in_London.jpg | True"
+],
+[
+"wiki en:Haidilao",
+"Haidilao | A_picture_of_Hai_Di_Lao_Hot_Pot_in_London.jpg | True"
+],
+[
+"== indomaret.co.id",
+"Point Coffee (Indomaret)"
 ]
 ]
