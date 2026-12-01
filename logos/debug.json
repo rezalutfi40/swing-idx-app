@@ -16,44 +16,12 @@
 "Emado's Shawarma"
 ],
 [
-"wiki id:Emado's Shawarma",
-"Emado's Shawarma | None | False"
-],
-[
-"wiki en:Emado's Shawarma",
-"Emado's Shawarma | None | False"
-],
-[
-"https://unavatar.io/instagram/emados.shawarma?fallback=false",
-"http 403"
-],
-[
-"https://unavatar.io/instagram/emados.shawarma?fallback=false",
-"ditolak bukan gambar"
-],
-[
 "== bakmigm.com",
 "Bakmi GM"
 ],
 [
 "== ig-chadol_gujeolpan.id",
 "Chadol Gujeolpan"
-],
-[
-"wiki id:Chadol Gujeolpan",
-"Chadol Gujeolpan | None | False"
-],
-[
-"wiki en:Chadol Gujeolpan",
-"Chadol Gujeolpan | None | False"
-],
-[
-"https://unavatar.io/instagram/chadol_gujeolpan.id?fallback=false",
-"http 403"
-],
-[
-"https://unavatar.io/instagram/chadol_gujeolpan.id?fallback=false",
-"ditolak bukan gambar"
 ],
 [
 "== kopikenangan.com",
@@ -66,22 +34,6 @@
 [
 "== ig-gyukaku.id",
 "Gyu-Kaku"
-],
-[
-"wiki id:Gyu-Kaku",
-"Gyu-Kaku | Gyukaku_Restaurant_01.jpg | True"
-],
-[
-"wiki en:Gyu-Kaku",
-"Gyu-Kaku | Gyukaku_Restaurant_01.jpg | True"
-],
-[
-"https://unavatar.io/instagram/gyukaku.id?fallback=false",
-"http 403"
-],
-[
-"https://unavatar.io/instagram/gyukaku.id?fallback=false",
-"ditolak bukan gambar"
 ],
 [
 "== ig-shaburikintan_sby",
@@ -97,15 +49,11 @@
 ],
 [
 "https://unavatar.io/instagram/shaburikintan_sby?fallback=false",
-"ReadTimeout"
+"http 403"
 ],
 [
 "https://unavatar.io/instagram/shaburikintan_sby?fallback=false",
 "ditolak bukan gambar"
-],
-[
-"https://www.instagram.com/shaburikintan_sby/",
-"http 429"
 ],
 [
 "== ig-kimukatsuid",
@@ -126,10 +74,6 @@
 [
 "https://unavatar.io/instagram/kimukatsuid?fallback=false",
 "ditolak bukan gambar"
-],
-[
-"https://www.instagram.com/kimukatsuid/",
-"http 429"
 ],
 [
 "== fishstreat.com",
@@ -256,10 +200,6 @@
 "ditolak bukan gambar"
 ],
 [
-"https://www.instagram.com/esteh.indonesia/",
-"http 429"
-],
-[
 "== ig-yamatoten",
 "Yamatoten Abura Soba"
 ],
@@ -278,10 +218,6 @@
 [
 "https://unavatar.io/instagram/yamatoten?fallback=false",
 "ditolak bukan gambar"
-],
-[
-"https://www.instagram.com/yamatoten/",
-"http 429"
 ],
 [
 "== auntieannes.com",
@@ -310,10 +246,6 @@
 [
 "https://unavatar.io/instagram/hotwayschicken.id?fallback=false",
 "ditolak bukan gambar"
-],
-[
-"https://www.instagram.com/hotwayschicken.id/",
-"http 429"
 ],
 [
 "== ig-haidilao_indonesia",
