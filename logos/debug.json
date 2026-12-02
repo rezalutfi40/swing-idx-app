@@ -56,10 +56,6 @@
 "ditolak bukan gambar"
 ],
 [
-"https://www.instagram.com/kimukatsuid/",
-"http 429"
-],
-[
 "== fishstreat.com",
 "Fish Streat"
 ],
@@ -184,10 +180,6 @@
 "ditolak bukan gambar"
 ],
 [
-"https://www.instagram.com/esteh.indonesia/",
-"http 429"
-],
-[
 "== ig-yamatoten",
 "Yamatoten Abura Soba"
 ],
@@ -206,10 +198,6 @@
 [
 "https://unavatar.io/instagram/yamatoten?fallback=false",
 "ditolak bukan gambar"
-],
-[
-"https://www.instagram.com/yamatoten/",
-"http 429"
 ],
 [
 "== champ-group.com",
@@ -244,10 +232,6 @@
 "ditolak bukan gambar"
 ],
 [
-"https://www.instagram.com/imperialkitchenid/",
-"http 429"
-],
-[
 "== ig-kappasushi.id",
 "Kappa Sushi · Summarecon Bekasi & AEON Deltamas"
 ],
@@ -268,56 +252,20 @@
 "ditolak bukan gambar"
 ],
 [
-"https://www.instagram.com/kappasushi.id/",
-"http 429"
-],
-[
 "== ig-sushiteiindonesia",
 "Sushi Tei"
-],
-[
-"wiki id:Sushi Tei",
-"Sushi Tei | None | False"
-],
-[
-"wiki en:Sushi Tei",
-"Sushi Tei | None | False"
 ],
 [
 "== ig-yoshinoyaid",
 "Yoshinoya"
 ],
 [
-"wiki id:Yoshinoya",
-"Yoshinoya | Yoshinoya_Logo.svg | True"
-],
-[
-"wiki en:Yoshinoya",
-"Yoshinoya | Yoshinoya_Logo.svg | True"
-],
-[
 "== ig-dunkin_id",
 "Dunkin'"
 ],
 [
-"wiki id:Dunkin'",
-"Dunkin' | None | False"
-],
-[
-"wiki en:Dunkin'",
-"Dunkin' Donuts | A_Dunkin'_Donuts_restaurant_in_Hiawassee,_Georgia,_United_States_01.jpg | True"
-],
-[
 "== ig-subway.indonesia",
 "Subway"
-],
-[
-"wiki id:Subway",
-"Moda Raya Terpadu | Jakarta_MRT_TS11_leaving_Haji_Nawi_Station.jpg | True"
-],
-[
-"wiki en:Subway",
-"Subway | Polysemic_subway.jpg | True"
 ],
 [
 "== dapurcokelat.com",
@@ -358,13 +306,5 @@
 [
 "== ig-touslesjoursid",
 "Tous les Jours"
-],
-[
-"wiki id:Tous les Jours",
-"Tous les Jours | None | False"
-],
-[
-"wiki en:Tous les Jours",
-"Tous les Jours | TousLesJourslogo.jpg | True"
 ]
 ]
