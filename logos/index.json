@@ -41,6 +41,12 @@
   "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/9b/Coffee_Bean_%26_Tea_Leaf_logo.svg/330px-Coffee_Bean_%26_Tea_Leaf_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "v": 9
  },
+ "dapurcokelat.com": {
+  "at": "2026-12-02",
+  "px": 83,
+  "src": "https://dapurcokelat.com/images/icon-dapcok-new.png",
+  "v": 9
+ },
  "dintaifung.co.id": {
   "at": "2026-11-29",
   "px": 192,
@@ -77,6 +83,12 @@
   "src": "https://thumb.wikimedia.org/wikipedia/id/thumb/b/b0/Chatime_Logo.png/330px-Chatime_Logo.png?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "v": 9
  },
+ "ig-dunkin_id": {
+  "at": "2026-12-02",
+  "px": 512,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ef/38/cb/ef38cbe1-9864-e9ab-f091-cab3a53bfd43/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
+  "v": 9
+ },
  "ig-emados.shawarma": {
   "at": "2026-12-01",
   "px": 150,
@@ -107,10 +119,34 @@
   "src": "https://scontent-lga3-3.cdninstagram.com/v/t51.2885-19/351176352_937267080929594_6086778267220238717_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ig_cache_key=GKCG7hQ6IWt-cFQDAH3hOryVlHhUbkULAAAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy44MDAuQzMifQ%3D%3D&_nc_ohc=YCGrkF1bhSwQ7kNvwFxFEuu&_nc_oc=AdocQhVi_SkyHfJoW0Ho717de3EuP8dQ3AUmQioKKqw5DIQEL0sGJH_egNNj-KkZLow&_nc_zt=24&_nc_ht=scontent-lga3-3.cdninstagram.com&_nc_ss=7370f&_nc_ct=RQosPBUCFQIAAAA&oh=00_AQXLZ-c53FOkX1m29q66naALqen5kfhXX8jcL1MqYMBt1Q&oe=6B1549BB",
   "v": 9
  },
+ "ig-subway.indonesia": {
+  "at": "2026-12-02",
+  "px": 512,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d7/25/7a/d7257a15-c185-c889-d041-3d1b4b51f6d7/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+  "v": 9
+ },
+ "ig-sushiteiindonesia": {
+  "at": "2026-12-02",
+  "px": 512,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fc/b1/ea/fcb1eab8-16b7-e2ed-89ac-b29a5cc8be75/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg",
+  "v": 9
+ },
  "ig-tawanrestaurant": {
   "at": "2026-11-28",
   "px": 330,
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/TA_WAN_LOGO.jpg/330px-TA_WAN_LOGO.jpg?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "v": 9
+ },
+ "ig-touslesjoursid": {
+  "at": "2026-12-02",
+  "px": 247,
+  "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/49/TousLesJourslogo.jpg/330px-TousLesJourslogo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "v": 9
+ },
+ "ig-yoshinoyaid": {
+  "at": "2026-12-02",
+  "px": 193,
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Yoshinoya_Logo.svg/330px-Yoshinoya_Logo.svg.png?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "v": 9
  },
  "indomaret.co.id": {
