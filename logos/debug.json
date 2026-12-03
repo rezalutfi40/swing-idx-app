@@ -4,20 +4,8 @@
 "The Coffee Bean & Tea Leaf"
 ],
 [
-"== gokanaresto.com",
-"Gokana · Transpark Juanda Bekasi"
-],
-[
 "== baskinrobbins.co.id",
 "Baskin Robbins"
-],
-[
-"== ig-emados.shawarma",
-"Emado's Shawarma"
-],
-[
-"== bakmigm.com",
-"Bakmi GM"
 ],
 [
 "== kopikenangan.com",
@@ -164,6 +152,10 @@
 "Din Tai Fung"
 ],
 [
+"== bakmigm.com",
+"Bakmi GM"
+],
+[
 "== ig-esteh.indonesia",
 "Esteh Indonesia"
 ],
@@ -185,30 +177,6 @@
 ],
 [
 "https://www.instagram.com/esteh.indonesia/",
-"http 429"
-],
-[
-"== ig-yamatoten",
-"Yamatoten Abura Soba"
-],
-[
-"wiki id:Yamatoten Abura Soba",
-"Yamatoten Abura Soba | None | False"
-],
-[
-"wiki en:Yamatoten Abura Soba",
-"Yamatoten Abura Soba | None | False"
-],
-[
-"https://unavatar.io/instagram/yamatoten?fallback=false",
-"http 403"
-],
-[
-"https://unavatar.io/instagram/yamatoten?fallback=false",
-"ditolak bukan gambar"
-],
-[
-"https://www.instagram.com/yamatoten/",
 "http 429"
 ],
 [
@@ -245,30 +213,6 @@
 ],
 [
 "https://www.instagram.com/imperialkitchenid/",
-"http 429"
-],
-[
-"== ig-kappasushi.id",
-"Kappa Sushi · Summarecon Bekasi & AEON Deltamas"
-],
-[
-"wiki id:Kappa Sushi",
-"Kappa Sushi | None | False"
-],
-[
-"wiki en:Kappa Sushi",
-"Kappa Sushi | Kappa.svg | True"
-],
-[
-"https://unavatar.io/instagram/kappasushi.id?fallback=false",
-"http 403"
-],
-[
-"https://unavatar.io/instagram/kappasushi.id?fallback=false",
-"ditolak bukan gambar"
-],
-[
-"https://www.instagram.com/kappasushi.id/",
 "http 429"
 ],
 [
@@ -316,7 +260,83 @@
 "ditolak bukan gambar"
 ],
 [
-"== ig-touslesjoursid",
-"Tous les Jours"
+"== ig-awrestoranid",
+"A&W"
+],
+[
+"wiki id:A&W",
+"A&W | None | False"
+],
+[
+"wiki en:A&W",
+"A&W | None | False"
+],
+[
+"https://unavatar.io/instagram/awrestoranid?fallback=false",
+"http 403"
+],
+[
+"https://unavatar.io/instagram/awrestoranid?fallback=false",
+"ditolak bukan gambar"
+],
+[
+"https://www.instagram.com/awrestoranid/",
+"http 429"
+],
+[
+"== ig-lawson_indonesia",
+"Lawson"
+],
+[
+"wiki id:Lawson",
+"Lawson | None | False"
+],
+[
+"wiki en:Lawson",
+"Lawson | None | False"
+],
+[
+"== ig-familymartid",
+"FamilyMart"
+],
+[
+"wiki id:FamilyMart",
+"FamilyMart | Family_Minimarket_Co.,LTD_Green_and_Blue_Logo.png | True"
+],
+[
+"wiki en:FamilyMart",
+"FamilyMart | Tamachi_Sta._Tower_S.jpg | True"
+],
+[
+"== hokben.co.id",
+"HokBen"
+],
+[
+"== alfamart.co.id",
+"Bean Spot (Alfamart)"
+],
+[
+"== ig-fogo_id",
+"Fogo Brazilian BBQ"
+],
+[
+"wiki id:Fogo Brazilian BBQ",
+"Fogo Brazilian BBQ | None | False"
+],
+[
+"wiki en:Fogo Brazilian BBQ",
+"Fogo Brazilian BBQ | None | False"
+],
+[
+"https://unavatar.io/instagram/fogo_id?fallback=false",
+"http 403"
+],
+[
+"https://unavatar.io/instagram/fogo_id?fallback=false",
+"ditolak bukan gambar"
+],
+[
+"https://www.instagram.com/fogo_id/",
+"http 429"
 ]
 ]
