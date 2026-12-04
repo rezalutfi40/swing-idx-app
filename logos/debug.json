@@ -1,27 +1,91 @@
 [
 [
-"== coffeebean.co.id",
-"The Coffee Bean & Tea Leaf"
-],
-[
-"== baskinrobbins.co.id",
-"Baskin Robbins"
-],
-[
-"== kopikenangan.com",
-"Kopi Kenangan"
-],
-[
-"== tomoro-coffee.com",
-"Tomoro Coffee"
+"== indomaret.co.id",
+"Point Coffee (Indomaret)"
 ],
 [
 "== ig-gyukaku.id",
 "Gyu-Kaku"
 ],
 [
-"== ig-shaburikintan_sby",
-"Shaburi & Kintan Buffet"
+"== solariaresto.co.id",
+"Solaria"
+],
+[
+"== ig-tawanrestaurant",
+"Ta Wan"
+],
+[
+"== ig-awrestoranid",
+"A&W"
+],
+[
+"wiki id:A&W",
+"A&W | None | False"
+],
+[
+"wiki en:A&W",
+"A&W | None | False"
+],
+[
+"https://unavatar.io/instagram/awrestoranid?fallback=false",
+"http 403"
+],
+[
+"https://unavatar.io/instagram/awrestoranid?fallback=false",
+"ditolak bukan gambar"
+],
+[
+"https://www.instagram.com/awrestoranid/",
+"http 429"
+],
+[
+"== coffeebean.co.id",
+"The Coffee Bean & Tea Leaf"
+],
+[
+"== ig-dunkin_id",
+"Dunkin'"
+],
+[
+"== richeesefactory.com",
+"Richeese Factory"
+],
+[
+"== baskinrobbins.co.id",
+"Baskin Robbins"
+],
+[
+"== ig-yoshinoyaid",
+"Yoshinoya"
+],
+[
+"== dapurcokelat.com",
+"Dapur Cokelat"
+],
+[
+"wiki id:Dapur Cokelat",
+"Dapur Cokelat | None | False"
+],
+[
+"wiki en:Dapur Cokelat",
+"Dapur Cokelat | None | False"
+],
+[
+"wiki id:dapurcokelat",
+"Dapurcokelat | None | False"
+],
+[
+"wiki en:dapurcokelat",
+"Dapurcokelat | None | False"
+],
+[
+"https://dapurcokelat.com/apple-touch-icon.png",
+"http 404"
+],
+[
+"https://dapurcokelat.com/apple-touch-icon.png",
+"ditolak bukan gambar"
 ],
 [
 "== ig-kimukatsuid",
@@ -42,6 +106,10 @@
 [
 "https://unavatar.io/instagram/kimukatsuid?fallback=false",
 "ditolak bukan gambar"
+],
+[
+"https://www.instagram.com/kimukatsuid/",
+"http 429"
 ],
 [
 "== fishstreat.com",
@@ -92,12 +160,44 @@
 "ditolak bukan gambar"
 ],
 [
-"== solariaresto.co.id",
-"Solaria"
+"== bakmigm.com",
+"Bakmi GM"
 ],
 [
-"== ig-tawanrestaurant",
-"Ta Wan"
+"== kopikenangan.com",
+"Kopi Kenangan"
+],
+[
+"== ig-ramenya.id",
+"RamenYA!"
+],
+[
+"wiki id:RamenYA!",
+"RamenYA! | None | False"
+],
+[
+"wiki en:RamenYA!",
+"RamenYA! | None | False"
+],
+[
+"https://unavatar.io/instagram/ramenya.id?fallback=false",
+"http 403"
+],
+[
+"https://unavatar.io/instagram/ramenya.id?fallback=false",
+"ditolak bukan gambar"
+],
+[
+"https://www.instagram.com/ramenya.id/",
+"http 429"
+],
+[
+"== ig-sushiteiindonesia",
+"Sushi Tei"
+],
+[
+"== tomoro-coffee.com",
+"Tomoro Coffee"
 ],
 [
 "== gojek.com",
@@ -148,8 +248,28 @@
 "Din Tai Fung"
 ],
 [
-"== bakmigm.com",
-"Bakmi GM"
+"== ig-haidilao_indonesia",
+"Haidilao"
+],
+[
+"== hokben.co.id",
+"HokBen"
+],
+[
+"== alfamart.co.id",
+"Bean Spot (Alfamart)"
+],
+[
+"== jcodonuts.com",
+"J.CO Donuts & Coffee"
+],
+[
+"wiki id:J.CO Donuts & Coffee",
+"J.CO Donuts | J.CO_Donuts_Logo.png | True"
+],
+[
+"wiki en:J.CO Donuts & Coffee",
+"J.CO Donuts & Coffee | None | False"
 ],
 [
 "== ig-esteh.indonesia",
@@ -172,135 +292,39 @@
 "ditolak bukan gambar"
 ],
 [
+"https://www.instagram.com/esteh.indonesia/",
+"http 429"
+],
+[
 "== champ-group.com",
 "Raa Cha Suki & BBQ"
-],
-[
-"== ig-haidilao_indonesia",
-"Haidilao"
-],
-[
-"== indomaret.co.id",
-"Point Coffee (Indomaret)"
-],
-[
-"== ig-imperialkitchenid",
-"Imperial Kitchen & Dimsum"
-],
-[
-"wiki id:Imperial Kitchen & Dimsum",
-"Imperial Kitchen & Dimsum | None | False"
-],
-[
-"wiki en:Imperial Kitchen & Dimsum",
-"Imperial Kitchen & Dimsum | None | False"
-],
-[
-"https://unavatar.io/instagram/imperialkitchenid?fallback=false",
-"http 403"
-],
-[
-"https://unavatar.io/instagram/imperialkitchenid?fallback=false",
-"ditolak bukan gambar"
-],
-[
-"== ig-sushiteiindonesia",
-"Sushi Tei"
-],
-[
-"== ig-yoshinoyaid",
-"Yoshinoya"
-],
-[
-"== ig-dunkin_id",
-"Dunkin'"
 ],
 [
 "== ig-subway.indonesia",
 "Subway"
 ],
 [
-"== dapurcokelat.com",
-"Dapur Cokelat"
+"== jittlada.com",
+"Jittlada"
 ],
 [
-"wiki id:Dapur Cokelat",
-"Dapur Cokelat | None | False"
+"wiki id:Jittlada",
+"Jittlada | None | False"
 ],
 [
-"wiki en:Dapur Cokelat",
-"Dapur Cokelat | None | False"
+"wiki en:Jittlada",
+"Jittlada | None | False"
 ],
 [
-"wiki id:dapurcokelat",
-"Dapurcokelat | None | False"
+"wiki id:jittlada",
+"Jittlada | None | False"
 ],
 [
-"wiki en:dapurcokelat",
-"Dapurcokelat | None | False"
+"wiki en:jittlada",
+"Jittlada | None | False"
 ],
 [
-"https://dapurcokelat.com/apple-touch-icon.png",
-"http 404"
-],
-[
-"https://dapurcokelat.com/apple-touch-icon.png",
-"ditolak bukan gambar"
-],
-[
-"== ig-awrestoranid",
-"A&W"
-],
-[
-"wiki id:A&W",
-"A&W | None | False"
-],
-[
-"wiki en:A&W",
-"A&W | None | False"
-],
-[
-"https://unavatar.io/instagram/awrestoranid?fallback=false",
-"http 403"
-],
-[
-"https://unavatar.io/instagram/awrestoranid?fallback=false",
-"ditolak bukan gambar"
-],
-[
-"== ig-lawson_indonesia",
-"Lawson"
-],
-[
-"== ig-familymartid",
-"FamilyMart"
-],
-[
-"== hokben.co.id",
-"HokBen"
-],
-[
-"== alfamart.co.id",
-"Bean Spot (Alfamart)"
-],
-[
-"== ig-fogo_id",
-"Fogo Brazilian BBQ"
-],
-[
-"wiki id:Fogo Brazilian BBQ",
-"Fogo Brazilian BBQ | None | False"
-],
-[
-"wiki en:Fogo Brazilian BBQ",
-"Fogo Brazilian BBQ | None | False"
-],
-[
-"https://unavatar.io/instagram/fogo_id?fallback=false",
-"http 403"
-],
-[
-"https://unavatar.io/instagram/fogo_id?fallback=false",
+"https://jittlada.com/apple-touch-icon.png",
 "ditolak bukan gambar"
 ]
 ]

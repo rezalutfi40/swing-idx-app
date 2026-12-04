@@ -173,6 +173,18 @@
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/J.CO_Donuts_Logo.png/330px-J.CO_Donuts_Logo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "v": 9
  },
+ "jcodonuts.com": {
+  "at": "2026-12-04",
+  "px": 330,
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/J.CO_Donuts_Logo.png/330px-J.CO_Donuts_Logo.png?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "v": 9
+ },
+ "jittlada.com": {
+  "at": "2026-12-04",
+  "px": 32,
+  "src": "https://www.jittlada.com/cfind/thumbs/thumb/images/thumb_32_32_contain_cover_w170_h71_logo.png",
+  "v": 9
+ },
  "jiwagroup.com": {
   "at": "2026-11-28",
   "px": 512,
