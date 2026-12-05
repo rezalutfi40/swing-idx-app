@@ -36,16 +36,20 @@
 "ditolak bukan gambar"
 ],
 [
+"== hokben.co.id",
+"HokBen"
+],
+[
+"== kopikenangan.com",
+"Kopi Kenangan"
+],
+[
 "== coffeebean.co.id",
 "The Coffee Bean & Tea Leaf"
 ],
 [
 "== ig-dunkin_id",
 "Dunkin'"
-],
-[
-"== richeesefactory.com",
-"Richeese Factory"
 ],
 [
 "== baskinrobbins.co.id",
@@ -84,11 +88,27 @@
 "ditolak bukan gambar"
 ],
 [
-"https://icons.duckduckgo.com/ip3/dapurcokelat.com.ico",
-"http 404"
+"== mcdonalds.co.id",
+"McDonald's"
 ],
 [
-"https://icons.duckduckgo.com/ip3/dapurcokelat.com.ico",
+"wiki id:McDonald's",
+"McDonald's | McDonald's_Golden_Arches.svg | True"
+],
+[
+"wiki en:McDonald's",
+"McDonald's | McDonald's_Golden_Arches.svg | True"
+],
+[
+"wiki id:mcdonalds",
+"McDonald's | McDonald's_Golden_Arches.svg | True"
+],
+[
+"wiki en:mcdonalds",
+"McDonald's | McDonald's_Golden_Arches.svg | True"
+],
+[
+"https://mcdonalds.co.id/apple-touch-icon.png",
 "ditolak bukan gambar"
 ],
 [
@@ -164,10 +184,6 @@
 "Bakmi GM"
 ],
 [
-"== kopikenangan.com",
-"Kopi Kenangan"
-],
-[
 "== ig-ramenya.id",
 "RamenYA!"
 ],
@@ -240,22 +256,6 @@
 "ditolak bukan gambar"
 ],
 [
-"== dintaifung.co.id",
-"Din Tai Fung"
-],
-[
-"== ig-haidilao_indonesia",
-"Haidilao"
-],
-[
-"== hokben.co.id",
-"HokBen"
-],
-[
-"== alfamart.co.id",
-"Bean Spot (Alfamart)"
-],
-[
 "== jcodonuts.com",
 "J.CO Donuts & Coffee"
 ],
@@ -288,27 +288,23 @@
 "Subway"
 ],
 [
-"== jittlada.com",
-"Jittlada"
+"== ig-gokanaresto",
+"Gokana"
 ],
 [
-"wiki id:Jittlada",
-"Jittlada | None | False"
+"wiki id:Gokana",
+"Gokana | None | False"
 ],
 [
-"wiki en:Jittlada",
-"Jittlada | None | False"
+"wiki en:Gokana",
+"Gokanna | None | False"
 ],
 [
-"wiki id:jittlada",
-"Jittlada | None | False"
+"https://unavatar.io/instagram/gokanaresto?fallback=false",
+"http 403"
 ],
 [
-"wiki en:jittlada",
-"Jittlada | None | False"
-],
-[
-"https://jittlada.com/apple-touch-icon.png",
+"https://unavatar.io/instagram/gokanaresto?fallback=false",
 "ditolak bukan gambar"
 ]
 ]
