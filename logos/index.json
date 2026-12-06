@@ -5,6 +5,12 @@
   "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/92/26/fa/9226fa00-1f2a-a996-62d3-47b236f7f751/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
   "v": 9
  },
+ "angke.com": {
+  "at": "2026-12-06",
+  "px": 512,
+  "src": "https://angke.com/img/angke-web-favicon.png",
+  "v": 9
+ },
  "auntieannes.com": {
   "at": "2026-11-30",
   "px": 512,
@@ -51,6 +57,12 @@
   "at": "2026-11-29",
   "px": 192,
   "src": "https://www.dintaifung.co.id/wp-content/uploads/2025/05/cropped-Logo-Din-2-1-192x192.png",
+  "v": 9
+ },
+ "fore.coffee": {
+  "at": "2026-12-06",
+  "px": 300,
+  "src": "https://fore.coffee/wp-content/uploads/2018/12/FORe-Pin-300x300.png",
   "v": 9
  },
  "gojek.com": {
@@ -113,6 +125,12 @@
   "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a9/13/e0/a913e089-473d-275f-7b8c-fb7a886485a3/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
   "v": 9
  },
+ "ig-imperialkitchenid": {
+  "at": "2026-12-06",
+  "px": 512,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/24/f1/b3/24f1b386-dc7a-0324-108e-e679a73d2831/AppIcon.imperialskitchen-1x_U007emarketing-0-7-0-0-85-220-0.png/512x512bb.jpg",
+  "v": 9
+ },
  "ig-lawson_indonesia": {
   "at": "2026-12-03",
   "px": 512,
@@ -153,6 +171,18 @@
   "at": "2026-12-02",
   "px": 247,
   "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/49/TousLesJourslogo.jpg/330px-TousLesJourslogo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "v": 9
+ },
+ "ig-wendysindo": {
+  "at": "2026-12-06",
+  "px": 279,
+  "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/32/Wendy%27s_full_logo_2012.svg/330px-Wendy%27s_full_logo_2012.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "v": 9
+ },
+ "ig-wingstopid": {
+  "at": "2026-12-06",
+  "px": 512,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/5f/c4/68/5fc468ac-a186-6a66-6afc-54acbce64c5b/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg",
   "v": 9
  },
  "ig-yoshinoyaid": {
