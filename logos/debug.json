@@ -36,10 +36,6 @@
 "ditolak bukan gambar"
 ],
 [
-"https://www.instagram.com/awrestoranid/",
-"http 429"
-],
-[
 "== hokben.co.id",
 "HokBen"
 ],
@@ -92,6 +88,14 @@
 "ditolak bukan gambar"
 ],
 [
+"https://icons.duckduckgo.com/ip3/dapurcokelat.com.ico",
+"http 404"
+],
+[
+"https://icons.duckduckgo.com/ip3/dapurcokelat.com.ico",
+"ditolak bukan gambar"
+],
+[
 "== mcdonalds.co.id",
 "McDonald's"
 ],
@@ -114,10 +118,6 @@
 [
 "https://unavatar.io/instagram/kimukatsuid?fallback=false",
 "ditolak bukan gambar"
-],
-[
-"https://www.instagram.com/kimukatsuid/",
-"http 429"
 ],
 [
 "== fishstreat.com",
@@ -190,10 +190,6 @@
 [
 "https://unavatar.io/instagram/ramenya.id?fallback=false",
 "ditolak bukan gambar"
-],
-[
-"https://www.instagram.com/ramenya.id/",
-"http 429"
 ],
 [
 "== ig-sushiteiindonesia",
@@ -272,10 +268,6 @@
 "ditolak bukan gambar"
 ],
 [
-"https://www.instagram.com/esteh.indonesia/",
-"http 429"
-],
-[
 "== champ-group.com",
 "Raa Cha Suki & BBQ"
 ],
@@ -302,9 +294,5 @@
 [
 "https://unavatar.io/instagram/gokanaresto?fallback=false",
 "ditolak bukan gambar"
-],
-[
-"https://www.instagram.com/gokanaresto/",
-"http 429"
 ]
 ]
