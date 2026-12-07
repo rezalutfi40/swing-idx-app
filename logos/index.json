@@ -41,6 +41,12 @@
   "src": "https://www.champ-group.com/wp-content/uploads/2025/05/Faveicon-250x250.png",
   "v": 9
  },
+ "chikuro.com": {
+  "at": "2026-12-07",
+  "px": 48,
+  "src": "https://chikuro.com/favicon.ico",
+  "v": 9
+ },
  "coffeebean.co.id": {
   "at": "2026-11-28",
   "px": 330,
@@ -83,6 +89,18 @@
   "src": "https://thumb.wikimedia.org/wikipedia/id/thumb/f/f1/HokBen_new_logo.png/330px-HokBen_new_logo.png?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "v": 9
  },
+ "ichibansushi.co.id": {
+  "at": "2026-12-07",
+  "px": 100,
+  "src": "https://ichibansushi.co.id/wp-content/uploads/2023/06/ichiban_favicon-1.png",
+  "v": 9
+ },
+ "ig-burgerbangor": {
+  "at": "2026-12-07",
+  "px": 512,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/c7/25/a7/c725a7da-2c1c-eef4-db4e-5a430923eeac/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/512x512bb.jpg",
+  "v": 9
+ },
  "ig-chadol_gujeolpan.id": {
   "at": "2026-12-01",
   "px": 150,
@@ -113,6 +131,12 @@
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Family_Minimarket_Co.%2CLTD_Green_and_Blue_Logo.png/330px-Family_Minimarket_Co.%2CLTD_Green_and_Blue_Logo.png?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "v": 9
  },
+ "ig-genkisushiindonesia": {
+  "at": "2026-12-07",
+  "px": 512,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple114/v4/1a/45/da/1a45dafa-49a9-73b9-b04e-0b1faa0cb299/AppIcon-1-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/512x512bb.jpg",
+  "v": 9
+ },
  "ig-gyukaku.id": {
   "at": "2026-12-01",
   "px": 150,
@@ -131,6 +155,12 @@
   "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/24/f1/b3/24f1b386-dc7a-0324-108e-e679a73d2831/AppIcon.imperialskitchen-1x_U007emarketing-0-7-0-0-85-220-0.png/512x512bb.jpg",
   "v": 9
  },
+ "ig-krispykremeid": {
+  "at": "2026-12-07",
+  "px": 512,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple118/v4/46/6c/63/466c63d4-8251-6fc2-c85e-277f462c9448/mzl.byuefjnv.jpg/512x512bb.jpg",
+  "v": 9
+ },
  "ig-lawson_indonesia": {
   "at": "2026-12-03",
   "px": 512,
@@ -141,6 +171,12 @@
   "at": "2026-11-28",
   "px": 128,
   "src": "https://static.wikia.nocookie.net/logopedia/images/e/e2/Gyu_Katsu_Nikaido.svg/revision/latest/scale-to-width-down/400?cb=20210109132615",
+  "v": 9
+ },
+ "ig-richeese_factory": {
+  "at": "2026-12-07",
+  "px": 180,
+  "src": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Richeese_Factory_Logo.jpg?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
   "v": 9
  },
  "ig-shaburikintan_sby": {
@@ -261,6 +297,12 @@
   "at": "2026-11-28",
   "px": 120,
   "src": "https://www.subway.co.id/wp-content/uploads/2021/09/Icon-Subway-120x120px.png",
+  "v": 9
+ },
+ "thehalalguys.com": {
+  "at": "2026-12-07",
+  "px": 192,
+  "src": "https://thehalalguys.com/wp-content/uploads/2020/07/cropped-site-logo-2x-192x192.png",
   "v": 9
  },
  "tomoro-coffee.com": {
