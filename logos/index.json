@@ -29,6 +29,12 @@
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Baskin-Robbins_logo_2022.svg/330px-Baskin-Robbins_logo_2022.svg.png?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "v": 9
  },
+ "boga.id": {
+  "at": "2026-12-08",
+  "px": 512,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cf/1c/d6/cf1cd668-6648-ef28-04f7-f801643fdd83/AppIcon-1-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+  "v": 9
+ },
  "burgerbangorindonesia.com": {
   "at": "2026-11-28",
   "px": 234,
@@ -161,10 +167,22 @@
   "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/24/f1/b3/24f1b386-dc7a-0324-108e-e679a73d2831/AppIcon.imperialskitchen-1x_U007emarketing-0-7-0-0-85-220-0.png/512x512bb.jpg",
   "v": 9
  },
+ "ig-jcoindonesia": {
+  "at": "2026-12-08",
+  "px": 330,
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/J.CO_Donuts_Logo.png/330px-J.CO_Donuts_Logo.png?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "v": 9
+ },
  "ig-katsunyaka": {
   "at": "2026-12-08",
   "px": 4168,
   "src": "https://unavatar.io/instagram/katsunyaka?fallback=false",
+  "v": 9
+ },
+ "ig-kimukatsuid": {
+  "at": "2026-12-08",
+  "px": 4168,
+  "src": "https://unavatar.io/instagram/kimukatsuid?fallback=false",
   "v": 9
  },
  "ig-krispykremeid": {
@@ -179,10 +197,22 @@
   "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1d/82/1a/1d821ab4-cff5-8aaa-44a6-5bfda3bb5c2a/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg",
   "v": 9
  },
+ "ig-misterdonut_id": {
+  "at": "2026-12-08",
+  "px": 4168,
+  "src": "https://unavatar.io/instagram/misterdonut_id?fallback=false",
+  "v": 9
+ },
  "ig-nikaido.gyukatsu": {
   "at": "2026-11-28",
   "px": 128,
   "src": "https://static.wikia.nocookie.net/logopedia/images/e/e2/Gyu_Katsu_Nikaido.svg/revision/latest/scale-to-width-down/400?cb=20210109132615",
+  "v": 9
+ },
+ "ig-pepperlunchid": {
+  "at": "2026-12-08",
+  "px": 182,
+  "src": "https://upload.wikimedia.org/wikipedia/commons/9/96/Pepper_Lunch_Logo.png?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
   "v": 9
  },
  "ig-richeese_factory": {
@@ -279,6 +309,12 @@
   "at": "2026-12-05",
   "px": 512,
   "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fc/92/0b/fc920b44-c045-5927-5391-13d06fdfcf05/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+  "v": 9
+ },
+ "paradisegp.com": {
+  "at": "2026-12-08",
+  "px": 192,
+  "src": "https://www.paradisegp.com/wp-content/uploads/2023/08/cropped-img-pgh-favicon-1-192x192.png",
   "v": 9
  },
  "pizzahut.co.id": {
