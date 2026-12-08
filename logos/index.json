@@ -43,8 +43,8 @@
  },
  "chikuro.com": {
   "at": "2026-12-08",
-  "px": 48,
-  "src": "https://chikuro.com/favicon.ico",
+  "px": 4168,
+  "src": "https://unavatar.io/instagram/chikuro.id?fallback=false",
   "v": 9
  },
  "coffeebean.co.id": {
@@ -93,6 +93,12 @@
   "at": "2026-12-07",
   "px": 100,
   "src": "https://ichibansushi.co.id/wp-content/uploads/2023/06/ichiban_favicon-1.png",
+  "v": 9
+ },
+ "ig-awrestoranid": {
+  "at": "2026-12-08",
+  "px": 4168,
+  "src": "https://unavatar.io/instagram/awrestoranid?fallback=false",
   "v": 9
  },
  "ig-burgerbangor": {
@@ -153,6 +159,12 @@
   "at": "2026-12-06",
   "px": 512,
   "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/24/f1/b3/24f1b386-dc7a-0324-108e-e679a73d2831/AppIcon.imperialskitchen-1x_U007emarketing-0-7-0-0-85-220-0.png/512x512bb.jpg",
+  "v": 9
+ },
+ "ig-katsunyaka": {
+  "at": "2026-12-08",
+  "px": 4168,
+  "src": "https://unavatar.io/instagram/katsunyaka?fallback=false",
   "v": 9
  },
  "ig-krispykremeid": {
