@@ -65,6 +65,12 @@
   "src": "https://dapurcokelat.com/images/icon-dapcok-new.png",
   "v": 9
  },
+ "dapursolo.com": {
+  "at": "2026-12-09",
+  "px": 180,
+  "src": "https://dapursolo.com/apple-touch-icon.png",
+  "v": 9
+ },
  "dintaifung.co.id": {
   "at": "2026-11-29",
   "px": 192,
@@ -197,6 +203,12 @@
   "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1d/82/1a/1d821ab4-cff5-8aaa-44a6-5bfda3bb5c2a/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg",
   "v": 9
  },
+ "ig-marugameudon": {
+  "at": "2026-12-09",
+  "px": 162,
+  "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/0b/Marugame_Seimen_logo.png/330px-Marugame_Seimen_logo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "v": 9
+ },
  "ig-misterdonut_id": {
   "at": "2026-12-08",
   "px": 4168,
@@ -213,6 +225,12 @@
   "at": "2026-12-08",
   "px": 182,
   "src": "https://upload.wikimedia.org/wikipedia/commons/9/96/Pepper_Lunch_Logo.png?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "v": 9
+ },
+ "ig-popeyes_indo": {
+  "at": "2026-12-09",
+  "px": 512,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b6/ad/00/b6ad0076-e542-92bc-2f38-38570ef38409/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg",
   "v": 9
  },
  "ig-richeese_factory": {

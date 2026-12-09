@@ -16,14 +16,6 @@
 "Genki Sushi"
 ],
 [
-"== ig-gyukaku.id",
-"Gyu-Kaku"
-],
-[
-"== ig-tawanrestaurant",
-"Ta Wan"
-],
-[
 "== ig-awrestoranid",
 "A&W"
 ],
@@ -56,16 +48,8 @@
 "Kimukatsu"
 ],
 [
-"== boga.id",
-"Ebiga"
-],
-[
 "== coffeebean.co.id",
 "The Coffee Bean & Tea Leaf"
-],
-[
-"== jiwagroup.com",
-"Kopi Janji Jiwa"
 ],
 [
 "== tomoro-coffee.com",
@@ -80,20 +64,12 @@
 "McDonald's"
 ],
 [
-"== ig-katsunyaka",
-"Katsunyaka"
-],
-[
 "== ig-misterdonut_id",
 "Mister Donut"
 ],
 [
 "== ig-jcoindonesia",
 "J.CO Donuts & Coffee"
-],
-[
-"== fore.coffee",
-"Fore Coffee"
 ],
 [
 "== ig-burgerbangor",
@@ -150,5 +126,97 @@
 [
 "== bakmigm.com",
 "Bakmi GM"
+],
+[
+"== dapursolo.com",
+"Dapur Solo"
+],
+[
+"wiki id:Dapur Solo",
+"Dapur Solo | None | False"
+],
+[
+"wiki en:Dapur Solo",
+"Dapur Solo | None | False"
+],
+[
+"wiki id:dapursolo",
+"Dapursolo | None | False"
+],
+[
+"wiki en:dapursolo",
+"Dapursolo | None | False"
+],
+[
+"== ig-marugameudon",
+"Marugame Udon"
+],
+[
+"wiki id:Marugame Udon",
+"Marugame Udon | Marukame_Udon_Matsudo_Nijusseikigaoka,_Matsudo-shi,_Chiba-ken,_Nippon_-_20101218.jpg | True"
+],
+[
+"wiki en:Marugame Udon",
+"Marugame Seimen | Marugame_Seimen_logo.png | True"
+],
+[
+"== ig-toastboxind",
+"Toast Box"
+],
+[
+"wiki id:Toast Box",
+"Toast Box | Toast_Box_(54935195536).jpg | True"
+],
+[
+"wiki en:Toast Box",
+"BreadTalk | BreadTalk_IHQ_-_20231027_-_RKSY.jpg | True"
+],
+[
+"https://unavatar.io/instagram/toastboxind?fallback=false",
+"http 403"
+],
+[
+"https://unavatar.io/instagram/toastboxind?fallback=false",
+"ditolak bukan gambar"
+],
+[
+"https://www.instagram.com/toastboxind/",
+"http 429"
+],
+[
+"== ig-popeyes_indo",
+"Popeyes"
+],
+[
+"wiki id:Popeyes",
+"Popeyes | None | False"
+],
+[
+"wiki en:Popeyes",
+"Popeyes | Popeyes_Louisiana_Kitchen_(51195358373).jpg | True"
+],
+[
+"== ig-justussteakhouse",
+"Justus Steakhouse"
+],
+[
+"wiki id:Justus Steakhouse",
+"Justus Steakhouse | None | False"
+],
+[
+"wiki en:Justus Steakhouse",
+"Justus Steakhouse | None | False"
+],
+[
+"https://unavatar.io/instagram/justussteakhouse?fallback=false",
+"http 403"
+],
+[
+"https://unavatar.io/instagram/justussteakhouse?fallback=false",
+"ditolak bukan gambar"
+],
+[
+"https://www.instagram.com/justussteakhouse/",
+"http 429"
 ]
 ]
