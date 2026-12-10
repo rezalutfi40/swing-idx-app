@@ -8,12 +8,8 @@
 "Point Coffee (Indomaret)"
 ],
 [
-"== ig-krispykremeid",
-"Krispy Kreme"
-],
-[
-"== ig-genkisushiindonesia",
-"Genki Sushi"
+"== ig-popeyes_indo",
+"Popeyes"
 ],
 [
 "== ig-awrestoranid",
@@ -32,10 +28,6 @@
 "Wingstop"
 ],
 [
-"== ig-imperialkitchenid",
-"Imperial Kitchen"
-],
-[
 "== angke.com",
 "Angke Restaurant"
 ],
@@ -48,6 +40,38 @@
 "Kimukatsu"
 ],
 [
+"== ig-subway.indonesia",
+"Subway"
+],
+[
+"== songfa.com.sg",
+"Song Fa Bak Kut Teh"
+],
+[
+"wiki id:Song Fa Bak Kut Teh",
+"Song Fa Bak Kut Teh | None | False"
+],
+[
+"wiki en:Song Fa Bak Kut Teh",
+"Song Fa Bak Kut Teh | None | False"
+],
+[
+"wiki id:songfa",
+"Songfa | None | False"
+],
+[
+"wiki en:songfa",
+"Songfa | None | False"
+],
+[
+"https://songfa.com.sg/apple-touch-icon.png",
+"http 404"
+],
+[
+"https://songfa.com.sg/apple-touch-icon.png",
+"ditolak bukan gambar"
+],
+[
 "== coffeebean.co.id",
 "The Coffee Bean & Tea Leaf"
 ],
@@ -56,24 +80,28 @@
 "Tomoro Coffee"
 ],
 [
-"== ig-yoshinoyaid",
-"Yoshinoya"
-],
-[
-"== mcdonalds.co.id",
-"McDonald's"
+"== ig-jcoindonesia",
+"J.CO Donuts & Coffee"
 ],
 [
 "== ig-misterdonut_id",
 "Mister Donut"
 ],
 [
-"== ig-jcoindonesia",
-"J.CO Donuts & Coffee"
+"== ig-emados.shawarma",
+"Emado's"
+],
+[
+"== fore.coffee",
+"Fore Coffee"
 ],
 [
 "== ig-burgerbangor",
 "Burger Bangor"
+],
+[
+"== jiwagroup.com",
+"Janji Jiwa"
 ],
 [
 "== ichibansushi.co.id",
@@ -128,63 +156,31 @@
 "Bakmi GM"
 ],
 [
-"== dapursolo.com",
-"Dapur Solo"
-],
-[
 "== ig-marugameudon",
 "Marugame Udon"
 ],
 [
-"== ig-toastboxind",
-"Toast Box"
+"== dcostseafood.id",
+"D'Cost Seafood"
 ],
 [
-"wiki id:Toast Box",
-"Toast Box | Toast_Box_(54935195536).jpg | True"
+"wiki id:D'Cost Seafood",
+"D'Cost Seafood | None | False"
 ],
 [
-"wiki en:Toast Box",
-"BreadTalk | BreadTalk_IHQ_-_20231027_-_RKSY.jpg | True"
+"wiki en:D'Cost Seafood",
+"D'Cost Seafood | None | False"
 ],
 [
-"https://unavatar.io/instagram/toastboxind?fallback=false",
-"http 403"
+"wiki id:dcostseafood",
+"Dcostseafood | None | False"
 ],
 [
-"https://unavatar.io/instagram/toastboxind?fallback=false",
-"ditolak bukan gambar"
+"wiki en:dcostseafood",
+"Dcostseafood | None | False"
 ],
 [
-"https://www.instagram.com/toastboxind/",
-"http 429"
-],
-[
-"== ig-popeyes_indo",
-"Popeyes"
-],
-[
-"== ig-justussteakhouse",
-"Justus Steakhouse"
-],
-[
-"wiki id:Justus Steakhouse",
-"Justus Steakhouse | None | False"
-],
-[
-"wiki en:Justus Steakhouse",
-"Justus Steakhouse | None | False"
-],
-[
-"https://unavatar.io/instagram/justussteakhouse?fallback=false",
-"http 403"
-],
-[
-"https://unavatar.io/instagram/justussteakhouse?fallback=false",
-"ditolak bukan gambar"
-],
-[
-"https://www.instagram.com/justussteakhouse/",
-"http 429"
+"== ig-lawson_indonesia",
+"Lawson"
 ]
 ]
