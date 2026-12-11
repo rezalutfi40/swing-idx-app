@@ -101,6 +101,12 @@
   "src": "https://static.wikia.nocookie.net/logopedia/images/7/76/Gokana_Logo.png/revision/latest?cb=20230211130233",
   "v": 9
  },
+ "hirogroup.co.id": {
+  "at": "2026-12-11",
+  "px": 512,
+  "src": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/df/5f/68/df5f6811-1be7-4030-1b09-0aa96d2afd5e/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg",
+  "v": 9
+ },
  "hokben.co.id": {
   "at": "2026-11-28",
   "px": 330,
@@ -351,6 +357,12 @@
   "at": "2026-11-28",
   "px": 180,
   "src": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Richeese_Factory_Logo.jpg?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "v": 9
+ },
+ "shopee.co.id": {
+  "at": "2026-12-11",
+  "px": 180,
+  "src": "https://deo.shopeemobile.com/shopee/shopee-mobilemall-live-sg/assets/ios_icon_180x180.350d4cdc7ba40b87541691005bda74c5.png",
   "v": 9
  },
  "solariaresto.co.id": {

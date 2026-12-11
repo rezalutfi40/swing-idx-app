@@ -8,6 +8,34 @@
 "Point Coffee (Indomaret)"
 ],
 [
+"== pizzahut.co.id",
+"Pizza Hut"
+],
+[
+"== ig-phd_id",
+"PHD"
+],
+[
+"wiki id:PHD",
+"PHD | None | False"
+],
+[
+"wiki en:PHD",
+"PHD | None | False"
+],
+[
+"https://unavatar.io/instagram/phd_id?fallback=false",
+"http 403"
+],
+[
+"https://unavatar.io/instagram/phd_id?fallback=false",
+"ditolak bukan gambar"
+],
+[
+"https://www.instagram.com/phd_id/",
+"http 429"
+],
+[
 "== ig-popeyes_indo",
 "Popeyes"
 ],
@@ -44,44 +72,36 @@
 "Subway"
 ],
 [
-"== songfa.com.sg",
-"Song Fa Bak Kut Teh"
-],
-[
-"wiki id:Song Fa Bak Kut Teh",
-"Song Fa Bak Kut Teh | None | False"
-],
-[
-"wiki en:Song Fa Bak Kut Teh",
-"Song Fa Bak Kut Teh | None | False"
-],
-[
-"wiki id:songfa",
-"Songfa | None | False"
-],
-[
-"wiki en:songfa",
-"Songfa | None | False"
-],
-[
-"https://songfa.com.sg/",
-"http 403"
-],
-[
-"https://songfa.com.sg/apple-touch-icon.png",
-"http 403"
-],
-[
-"https://songfa.com.sg/apple-touch-icon.png",
-"ditolak bukan gambar"
-],
-[
 "== coffeebean.co.id",
 "The Coffee Bean & Tea Leaf"
 ],
 [
 "== tomoro-coffee.com",
 "Tomoro Coffee"
+],
+[
+"== shopee.co.id",
+"ShopeeFood"
+],
+[
+"wiki id:ShopeeFood",
+"ShopeeFood | None | False"
+],
+[
+"wiki en:ShopeeFood",
+"ShopeeFood | None | False"
+],
+[
+"wiki id:shopee",
+"Shopee | None | False"
+],
+[
+"wiki en:shopee",
+"Shopee | 5_Science_Park_Drive_(Shopee),_Singapore_(2025)_-_img_08.jpg | True"
+],
+[
+"== bakmigm.com",
+"Bakmi GM"
 ],
 [
 "== ig-jcoindonesia",
@@ -92,20 +112,44 @@
 "Mister Donut"
 ],
 [
-"== ig-emados.shawarma",
-"Emado's"
-],
-[
-"== fore.coffee",
-"Fore Coffee"
-],
-[
 "== ig-burgerbangor",
 "Burger Bangor"
 ],
 [
 "== jiwagroup.com",
 "Janji Jiwa"
+],
+[
+"== hirogroup.co.id",
+"Sushi Go!"
+],
+[
+"wiki id:Sushi Go!",
+"Sushi Go! | None | False"
+],
+[
+"wiki en:Sushi Go!",
+"Sushi Go! | Sushi_Go!_box.jpg | True"
+],
+[
+"wiki id:hirogroup",
+"Hirogroup | None | False"
+],
+[
+"wiki en:hirogroup",
+"Hirogroup | None | False"
+],
+[
+"https://hirogroup.co.id/",
+"http 500"
+],
+[
+"https://hirogroup.co.id/apple-touch-icon.png",
+"http 500"
+],
+[
+"https://hirogroup.co.id/apple-touch-icon.png",
+"ditolak bukan gambar"
 ],
 [
 "== ichibansushi.co.id",
@@ -156,19 +200,31 @@
 "ditolak bukan gambar"
 ],
 [
-"== bakmigm.com",
-"Bakmi GM"
-],
-[
-"== ig-marugameudon",
-"Marugame Udon"
-],
-[
 "== dcostseafood.id",
 "D'Cost Seafood"
 ],
 [
-"== ig-lawson_indonesia",
-"Lawson"
+"== ig-tenka.idn",
+"Tenka"
+],
+[
+"wiki id:Tenka",
+"Tenka | None | False"
+],
+[
+"wiki en:Tenka",
+"Tenka | None | False"
+],
+[
+"https://unavatar.io/instagram/tenka.idn?fallback=false",
+"http 403"
+],
+[
+"https://unavatar.io/instagram/tenka.idn?fallback=false",
+"ditolak bukan gambar"
+],
+[
+"https://www.instagram.com/tenka.idn/",
+"http 429"
 ]
 ]
