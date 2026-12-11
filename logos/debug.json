@@ -64,8 +64,12 @@
 "Songfa | None | False"
 ],
 [
+"https://songfa.com.sg/",
+"http 403"
+],
+[
 "https://songfa.com.sg/apple-touch-icon.png",
-"http 404"
+"http 403"
 ],
 [
 "https://songfa.com.sg/apple-touch-icon.png",
