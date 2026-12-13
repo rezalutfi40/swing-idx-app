@@ -90,7 +90,7 @@
   "v": 9
  },
  "gojek.com": {
-  "at": "2026-12-12",
+  "at": "2026-12-13",
   "px": 32,
   "src": "https://gojekweb-asset-staging.go-jek.com/prime/static/prime/images/gojek_favicon.png",
   "v": 9
@@ -273,6 +273,12 @@
   "at": "2026-11-28",
   "px": 330,
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/TA_WAN_LOGO.jpg/330px-TA_WAN_LOGO.jpg?utm_source=id.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "v": 9
+ },
+ "ig-tenka.idn": {
+  "at": "2026-12-13",
+  "px": 150,
+  "src": "https://unavatar.io/instagram/tenka.idn?fallback=false",
   "v": 9
  },
  "ig-touslesjoursid": {

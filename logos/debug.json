@@ -32,6 +32,10 @@
 "ditolak bukan gambar"
 ],
 [
+"https://www.instagram.com/phd_id/",
+"http 429"
+],
+[
 "== ig-popeyes_indo",
 "Popeyes"
 ],
@@ -166,13 +170,5 @@
 [
 "wiki en:Tenka",
 "Tenka | None | False"
-],
-[
-"https://unavatar.io/instagram/tenka.idn?fallback=false",
-"http 403"
-],
-[
-"https://unavatar.io/instagram/tenka.idn?fallback=false",
-"ditolak bukan gambar"
 ]
 ]
