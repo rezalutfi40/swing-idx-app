@@ -25,11 +25,15 @@
 ],
 [
 "https://unavatar.io/instagram/phd_id?fallback=false",
-"http 403"
+"ReadTimeout"
 ],
 [
 "https://unavatar.io/instagram/phd_id?fallback=false",
 "ditolak bukan gambar"
+],
+[
+"https://www.instagram.com/phd_id/",
+"http 429"
 ],
 [
 "== ig-popeyes_indo",
