@@ -112,16 +112,12 @@
 "Gojek | None | False"
 ],
 [
-"https://www.gojek.com/icon.png?8fbc3fa638ed083c",
-"http 404"
-],
-[
-"https://www.gojek.com/icon.png?8fbc3fa638ed083c",
-"ditolak bukan gambar"
+"https://gojek.com/",
+"ReadTimeout"
 ],
 [
 "https://gojek.com/apple-touch-icon.png",
-"http 404"
+"ReadTimeout"
 ],
 [
 "https://gojek.com/apple-touch-icon.png",
