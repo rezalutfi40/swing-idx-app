@@ -8,52 +8,8 @@
 "Point Coffee (Indomaret)"
 ],
 [
-"wiki id:Point Coffee",
-"Point Coffee | None | False"
-],
-[
-"wiki en:Point Coffee",
-"Point Coffee | None | False"
-],
-[
-"wiki id:indomaret",
-"Indomaret | Main_Highway_of_Pantai_Indah_Kapuk_1_-_N._Jakarta,_JK_(23_June_2023)_02.jpg | True"
-],
-[
-"wiki en:indomaret",
-"Indomaret | Main_Highway_of_Pantai_Indah_Kapuk_1_-_N._Jakarta,_JK_(23_June_2023)_02.jpg | True"
-],
-[
-"https://indomaret.co.id/",
-"http 403"
-],
-[
-"https://indomaret.co.id/apple-touch-icon.png",
-"http 403"
-],
-[
-"https://indomaret.co.id/apple-touch-icon.png",
-"ditolak bukan gambar"
-],
-[
 "== pizzahut.co.id",
 "Pizza Hut"
-],
-[
-"wiki id:Pizza Hut",
-"Pizza Hut | Pizza_Hut_2025.svg | True"
-],
-[
-"wiki en:Pizza Hut",
-"Pizza Hut | Pizza_Hut_(2019).svg | True"
-],
-[
-"wiki id:pizzahut",
-"Pizzahut | None | False"
-],
-[
-"wiki en:pizzahut",
-"Pizza Hut | Pizza_Hut_(2019).svg | True"
 ],
 [
 "== ig-phd_id",
@@ -72,40 +28,8 @@
 "HokBen"
 ],
 [
-"wiki id:HokBen",
-"HokBen | HokBen_new_logo.png | True"
-],
-[
-"wiki en:HokBen",
-"HokBen | Hoka_Hoka_Bento_Sabang.jpg | True"
-],
-[
 "== kopikenangan.com",
 "Kopi Kenangan"
-],
-[
-"wiki id:Kopi Kenangan",
-"Kopi Kenangan | Kopi_Kenangan.svg | True"
-],
-[
-"wiki en:Kopi Kenangan",
-"Kopi Kenangan | Kopi_Kenangan.svg | True"
-],
-[
-"wiki id:kopikenangan",
-"Kopikenangan | None | False"
-],
-[
-"wiki en:kopikenangan",
-"Kopikenangan | None | False"
-],
-[
-"https://kopikenangan.com/apple-touch-icon.png",
-"http 404"
-],
-[
-"https://kopikenangan.com/apple-touch-icon.png",
-"ditolak bukan gambar"
 ],
 [
 "== ig-wingstopid",
@@ -132,44 +56,8 @@
 "The Coffee Bean & Tea Leaf"
 ],
 [
-"wiki id:The Coffee Bean & Tea Leaf",
-"The Coffee Bean & Tea Leaf | CoffeeBeanHQ.jpg | True"
-],
-[
-"wiki en:The Coffee Bean & Tea Leaf",
-"The Coffee Bean & Tea Leaf | Coffee_Bean_&_Tea_Leaf_logo.svg | True"
-],
-[
 "== tomoro-coffee.com",
 "Tomoro Coffee"
-],
-[
-"wiki id:Tomoro Coffee",
-"Tomoro Coffee | None | False"
-],
-[
-"wiki en:Tomoro Coffee",
-"Tomoro Coffee | None | False"
-],
-[
-"wiki id:tomoro-coffee",
-"Tomoro-coffee | None | False"
-],
-[
-"wiki en:tomoro-coffee",
-"Tomoro-coffee | None | False"
-],
-[
-"https://tomoro-coffee.com/",
-"ConnectionError"
-],
-[
-"https://tomoro-coffee.com/apple-touch-icon.png",
-"ConnectionError"
-],
-[
-"https://tomoro-coffee.com/apple-touch-icon.png",
-"ditolak bukan gambar"
 ],
 [
 "== shopee.co.id",
@@ -178,30 +66,6 @@
 [
 "== bakmigm.com",
 "Bakmi GM"
-],
-[
-"wiki id:Bakmi GM",
-"Bakmi GM | Bakmi_GM_Cah_Cabe.jpg | True"
-],
-[
-"wiki en:Bakmi GM",
-"Bakmi GM | None | False"
-],
-[
-"wiki id:bakmigm",
-"Bakmigm | None | False"
-],
-[
-"wiki en:bakmigm",
-"Bakmigm | None | False"
-],
-[
-"https://bakmigm.com/apple-touch-icon.png",
-"http 404"
-],
-[
-"https://bakmigm.com/apple-touch-icon.png",
-"ditolak bukan gambar"
 ],
 [
 "== ig-jcoindonesia",
@@ -218,34 +82,6 @@
 [
 "== jiwagroup.com",
 "Janji Jiwa"
-],
-[
-"wiki id:Janji Jiwa",
-"Janji Jiwa | None | False"
-],
-[
-"wiki en:Janji Jiwa",
-"Janji Jiwa | None | False"
-],
-[
-"wiki id:jiwagroup",
-"Jiwagroup | None | False"
-],
-[
-"wiki en:jiwagroup",
-"Jiwagroup | None | False"
-],
-[
-"https://jiwagroup.com/",
-"http 403"
-],
-[
-"https://jiwagroup.com/apple-touch-icon.png",
-"http 403"
-],
-[
-"https://jiwagroup.com/apple-touch-icon.png",
-"ditolak bukan gambar"
 ],
 [
 "== hirogroup.co.id",
